@@ -6,7 +6,7 @@
   <title>Dolly — 23 December 2026 | Luxury Birthday Experience</title>
   <script>
     (() => {
-      const allowedPages = ['countdown', 'portrait', 'wishes', 'compliments', 'letter'];
+      const allowedPages = ['countdown', 'celebration', 'portrait', 'wishes', 'compliments', 'letter'];
       const unlockAt = Date.parse('2026-12-23T00:00:00');
       const isLocked = Date.now() < unlockAt;
       const requestedPage = new URLSearchParams(location.search).get('page');
@@ -250,21 +250,6 @@
     /* Intensifies during final 10 seconds */
     .hero-countdown.final-ten .hero-bg-grad {
       filter: brightness(1.24) saturate(1.2);
-    }
-    .hero-countdown.final-ten::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(255, 217, 138, 0.22), transparent 64%);
-      animation: heartbeatScreen 1s ease-in-out infinite;
-    }
-    @keyframes heartbeatScreen {
-      0%, 100% { opacity: 0.25; transform: scale(1); }
-      20% { opacity: 0.95; transform: scale(1.03); }
-      40% { opacity: 0.4; transform: scale(1); }
-      60% { opacity: 0.85; transform: scale(1.02); }
     }
 
     /* 3D Canvas & Soft Volumetric Bokeh (STRICTLY BELOW TEXT LAYER) */
@@ -614,216 +599,9 @@
       box-shadow: 0 16px 46px rgba(255, 217, 138, 0.6);
     }
 
-    html[data-page="countdown"] .hero-countdown {
-      color: #80684c;
-      background: linear-gradient(145deg, #fffdf9 0%, #fbf7f0 56%, #f8efe9 100%);
-    }
-    html[data-page="countdown"] .hero-countdown::before {
-      background: linear-gradient(180deg, rgba(168, 137, 99, 0.04), transparent 25%, transparent 76%, rgba(168, 137, 99, 0.08));
-    }
-    html[data-page="countdown"] .hero-bg-grad {
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(245, 220, 204, 0.48), transparent 38%),
-        radial-gradient(ellipse at 82% 72%, rgba(232, 213, 203, 0.46), transparent 42%),
-        radial-gradient(ellipse at 52% 46%, rgba(255, 255, 255, 0.84), transparent 60%),
-        linear-gradient(145deg, #fffdf9, #f8f2e9 65%, #fbf3ef);
-      animation: floralGlow 16s ease-in-out infinite alternate;
-      transition: background 1.2s ease;
-    }
-    html[data-page="countdown"][data-music-theme="rose"] .hero-bg-grad {
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(239, 177, 188, 0.58), transparent 38%),
-        radial-gradient(ellipse at 82% 72%, rgba(230, 193, 205, 0.54), transparent 42%),
-        radial-gradient(ellipse at 52% 46%, rgba(255, 249, 246, 0.86), transparent 60%),
-        linear-gradient(145deg, #fff7f4, #f8e9e9 65%, #f9eeeb);
-    }
-    html[data-page="countdown"][data-music-theme="lavender"] .hero-bg-grad {
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(192, 178, 222, 0.52), transparent 38%),
-        radial-gradient(ellipse at 82% 72%, rgba(220, 194, 215, 0.52), transparent 42%),
-        radial-gradient(ellipse at 52% 46%, rgba(255, 251, 255, 0.88), transparent 60%),
-        linear-gradient(145deg, #fbf7ff, #eee8f5 65%, #f5ebf1);
-    }
-    html[data-page="countdown"][data-music-theme="peach"] .hero-bg-grad {
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(244, 191, 157, 0.56), transparent 38%),
-        radial-gradient(ellipse at 82% 72%, rgba(230, 180, 161, 0.5), transparent 42%),
-        radial-gradient(ellipse at 52% 46%, rgba(255, 252, 246, 0.9), transparent 60%),
-        linear-gradient(145deg, #fff9f1, #f8ebdf 65%, #f7e9e4);
-    }
-    html[data-page="countdown"][data-music-theme="lilac"] .hero-bg-grad {
-      background:
-        radial-gradient(ellipse at 18% 18%, rgba(187, 195, 228, 0.56), transparent 38%),
-        radial-gradient(ellipse at 82% 72%, rgba(220, 190, 218, 0.5), transparent 42%),
-        radial-gradient(ellipse at 52% 46%, rgba(252, 252, 255, 0.9), transparent 60%),
-        linear-gradient(145deg, #f7f8ff, #ebeaf5 65%, #f4eaf3);
-    }
-    @keyframes floralGlow {
-      to { transform: translate3d(1.5%, -1%, 0) scale(1.035); }
-    }
-    html[data-page="countdown"] .nav {
-      background: linear-gradient(180deg, rgba(255, 253, 248, 0.94), rgba(255, 253, 248, 0.72));
-      border-bottom: 1px solid rgba(168, 137, 99, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    html[data-page="countdown"] .brand {
-      color: #80684c;
-    }
-    html[data-page="countdown"] .brand span {
-      color: #b18e5f;
-    }
-    .music-control {
-      position: relative;
-      z-index: 61;
-      margin-left: auto;
-    }
-    .music-toggle {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      place-items: center;
-      border: 1px solid rgba(169, 139, 102, 0.3);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.88);
-      color: #8a6072;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(104, 78, 49, 0.1);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-    .music-toggle:hover {
-      transform: translateY(-1px);
-      background: #fff;
-      box-shadow: 0 9px 24px rgba(104, 78, 49, 0.16);
-    }
-    .music-toggle[aria-expanded="true"] {
-      background: #f7e9ed;
-      color: #744656;
-    }
-    .music-toggle[hidden] { display: none; }
-    .music-icon {
-      display: block;
-      width: 22px;
-      height: 22px;
-      flex: 0 0 auto;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.8;
-    }
-    .music-panel {
-      position: absolute;
-      top: calc(100% + 10px);
-      right: 0;
-      display: grid;
-      gap: 10px;
-      width: min(350px, calc(100vw - 32px));
-      max-height: calc(100vh - 100px);
-      overflow: auto;
-      padding: 18px;
-      border: 1px solid rgba(169, 139, 102, 0.24);
-      border-radius: 18px;
-      background: rgba(255, 253, 249, 0.98);
-      color: #766047;
-      box-shadow: 0 18px 48px rgba(70, 50, 33, 0.2);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-    .music-panel[hidden] { display: none; }
-    .music-panel-title {
-      margin: 0;
-      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-      font-size: 22px;
-      line-height: 1.1;
-    }
-    .music-panel-copy {
-      margin: 0;
-      color: #8d7b64;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-    .music-toggle:focus-visible {
-      outline: 2px solid #ad768a;
-      outline-offset: 3px;
-    }
-    .music-status {
-      margin: 0;
-      min-height: 1.4em;
-      color: #8d7b64;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .music-status.error { color: #b4233b; }
-    .music-player-frame {
-      display: block;
-      width: 100%;
-      border: 0;
-    }
-    .music-audio {
-      display: block;
-      width: 100%;
-      height: 44px;
-    }
-    .music-player-frame[hidden] { display: none; }
-    .floral-art {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      width: 100%;
-      height: 100%;
-      opacity: 0.76;
-      pointer-events: none;
-    }
-    .floral-mobile { display: none; }
-    .falling-petals {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    html[data-page]:not([data-page="countdown"]) .floral-art,
-    html[data-page]:not([data-page="countdown"]) .falling-petals {
-      display: none;
-    }
-    .falling-petal {
-      position: absolute;
-      top: -10%;
-      left: var(--petal-left);
-      width: var(--petal-size);
-      height: calc(var(--petal-size) * 1.35);
-      border-radius: 100% 0 100% 0;
-      background: linear-gradient(145deg, rgba(255, 246, 232, 0.95), rgba(221, 163, 151, 0.88));
-      box-shadow: 0 2px 8px rgba(132, 98, 73, 0.13);
-      opacity: 0;
-      animation: petalFall var(--fall-duration) var(--fall-delay) linear infinite;
-    }
-    .falling-flower {
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at center, #c39855 0 10%, transparent 11%),
-        radial-gradient(circle at 50% 12%, #edc9b8 0 19%, transparent 20%),
-        radial-gradient(circle at 88% 38%, #f4dfca 0 19%, transparent 20%),
-        radial-gradient(circle at 73% 82%, #e4b7aa 0 19%, transparent 20%),
-        radial-gradient(circle at 27% 82%, #f4dfca 0 19%, transparent 20%),
-        radial-gradient(circle at 12% 38%, #edc9b8 0 19%, transparent 20%);
-      box-shadow: none;
-    }
-    @keyframes petalFall {
-      0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0deg); }
-      12% { opacity: 0.76; }
-      50% { transform: translate3d(var(--petal-drift), 52vh, 0) rotate(220deg); }
-      88% { opacity: 0.7; }
-      100% { opacity: 0; transform: translate3d(var(--petal-end), 112vh, 0) rotate(440deg); }
-    }
-    html[data-page="countdown"] .ghost-word {
-      color: rgba(152, 123, 86, 0.19);
-    }
     html[data-page="countdown"] .hero-top-copy .eyebrow,
     html[data-page="countdown"] .hero-bottom-panel::before {
-      color: #8f7350;
+      color: #f3dfc5;
       text-shadow: none;
     }
     html[data-page="countdown"] .hero-bottom-panel {
@@ -831,58 +609,48 @@
       background: transparent;
     }
     html[data-page="countdown"] .hero-italic-head {
-      color: #a1845e;
-      text-shadow: 0 3px 14px rgba(255, 255, 255, 0.88);
+      color: #fff3dc;
+      text-shadow: 0 3px 20px rgba(0, 0, 0, 0.72);
     }
     html[data-page="countdown"] .last-day .last-day-headline {
-      color: #a77873;
-      text-shadow: 0 3px 14px rgba(255, 255, 255, 0.88);
+      color: #fff3dc;
+      text-shadow: 0 3px 20px rgba(0, 0, 0, 0.72);
     }
     html[data-page="countdown"] .last-day .last-day-note {
-      color: #a77873;
+      color: #f3dfc5;
       text-shadow: none;
     }
     html[data-page="countdown"] .hero-countdown .glass-card,
     html[data-page="countdown"] .hero-countdown.last-day .glass-card {
-      border-color: rgba(176, 145, 105, 0.38);
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.94), rgba(250, 246, 239, 0.91));
-      box-shadow: 0 14px 36px rgba(118, 91, 58, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      border-color: rgba(255, 220, 166, 0.82);
+      background: linear-gradient(145deg, rgba(31, 37, 53, 0.84), rgba(15, 20, 35, 0.88));
+      box-shadow: 0 0 22px rgba(255, 196, 123, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
     html[data-page="countdown"] .hero-countdown .cd-digit {
-      background: linear-gradient(180deg, #8b6d48 12%, #b99a6e 100%);
+      background: linear-gradient(180deg, #fff8e9, #f1c987 90%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       text-shadow: none;
     }
     html[data-page="countdown"] .hero-countdown .cd-label {
-      color: #8e785b;
+      color: #f3dfc5;
     }
     html[data-page="countdown"] .journey-lock {
-      border-color: rgba(164, 133, 95, 0.28);
-      background: rgba(255, 255, 255, 0.58);
-      color: #8b765d;
+      border-color: rgba(255, 217, 138, 0.28);
+      background: rgba(5, 8, 22, 0.58);
+      color: #f3dfc5;
     }
     html[data-page="countdown"] .start-cta-wrap {
-      border-color: rgba(164, 133, 95, 0.36);
-      background: rgba(255, 253, 249, 0.9);
+      border-color: rgba(255, 217, 138, 0.36);
+      background: rgba(5, 8, 22, 0.9);
     }
     html[data-page="countdown"] .start-cta-wrap .eyebrow {
-      color: #8f7350;
+      color: #f3dfc5;
       text-shadow: none;
     }
-    html[data-page="countdown"] .hero-bg-grad::after {
-      background:
-        radial-gradient(ellipse at 18% 72%, rgba(242, 190, 180, 0.22), transparent 44%),
-        radial-gradient(ellipse at 82% 44%, rgba(208, 221, 201, 0.2), transparent 42%),
-        radial-gradient(ellipse at 50% 76%, rgba(246, 224, 185, 0.2), transparent 58%);
-    }
-    html[data-page]:not([data-page="countdown"]) .music-control {
-      display: none;
-    }
-
     /* ==========================================================================
        4. PAGE 2: EDITORIAL WISHES SLIDESHOW (5 COLOUR WORLDS)
        ========================================================================== */
@@ -1431,6 +1199,34 @@
       to { opacity: 1; }
     }
 
+    #celebration {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow: hidden;
+      background: #030817;
+    }
+    #celebration iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .celebration-next {
+      position: fixed;
+      right: clamp(16px, 4vw, 52px);
+      bottom: 24px;
+      z-index: 61;
+    }
+    html[data-page="celebration"] #celebration { display: block; }
+    html[data-page="celebration"] #countdown,
+    html[data-page="celebration"] #wishes,
+    html[data-page="celebration"] #compliments,
+    html[data-page="celebration"] #letter {
+      display: none !important;
+    }
+
     html[data-page="countdown"] .portrait-stage,
     html[data-page="countdown"] #hero3dCanvas,
     html[data-page="portrait"] .hero-top-copy,
@@ -1524,8 +1320,6 @@
     @media (max-width: 640px) {
       .nav { flex-wrap: wrap; height: auto; min-height: 62px; padding-top: 9px; padding-bottom: 8px; }
       .brand { font-size: 15px; }
-      .floral-desktop { display: none; }
-      .floral-mobile { display: inline; }
       .hero-countdown { padding: 90px 16px 12px; }
       html[data-page="countdown"] .hero-countdown { padding-top: 90px; }
       .portrait-stage { inset: 70px 0 318px; }
@@ -1552,7 +1346,7 @@
       .lux-btn { padding: 7px 12px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .hero-bg-grad, .film-grain, .cd-digit, .wish-char, .start-cta-wrap, .falling-petal, .hero-countdown.final-ten::after {
+      .hero-bg-grad, .film-grain, .cd-digit, .wish-char, .start-cta-wrap {
         animation: none !important;
         transition: none !important;
       }
@@ -1575,6 +1369,154 @@
         animation: none !important;
       }
     }
+
+    html[data-page="countdown"] .nav {
+      display: none;
+    }
+    html[data-page="countdown"] .hero-countdown {
+      min-height: 100svh;
+      padding: 0;
+      overflow: hidden;
+      color: #fff3dc;
+      background: #080b17;
+    }
+    html[data-page="countdown"] .film-grain {
+      display: none;
+    }
+    html[data-page="countdown"] .hero-bg-grad {
+      display: none;
+    }
+    html[data-page="countdown"] .countdown-stars,
+    html[data-page="countdown"] #hero3dCanvas,
+    html[data-page="countdown"] .ghost-word,
+    html[data-page="countdown"] .portrait-stage {
+      display: none;
+    }
+    html[data-page="countdown"] .hero-countdown::before {
+      display: none;
+    }
+    html[data-page="countdown"] .hero-top-copy {
+      position: absolute;
+      top: clamp(5rem, 18vh, 12rem);
+      right: 0;
+      left: 0;
+      width: min(90vw, 820px);
+      margin: 0 auto;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      bottom: calc(50% - min(50svh, 41.75vw) + min(8.5svh, 7.1vw));
+      width: min(100vw, 119.8svh);
+      max-width: none;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      transform: translateX(-50%);
+      transition: none;
+      background: transparent;
+    }
+    html[data-page="countdown"] .hero-bottom-panel::before,
+    html[data-page="countdown"] .last-day-note,
+    html[data-page="countdown"] .journey-lock {
+      display: none;
+    }
+    html[data-page="countdown"] .countdown-grid,
+    html[data-page="countdown"] .hero-countdown.last-day .countdown-grid {
+      display: grid;
+      width: min(76vw, 91svh);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2%;
+    }
+    html[data-page="countdown"] .hero-countdown.last-day .glass-card:first-child {
+      display: flex;
+    }
+    html[data-page="countdown"] .hero-countdown .glass-card,
+    html[data-page="countdown"] .hero-countdown.last-day .glass-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: min(17.2svh, 14.4vw);
+      min-height: 48px;
+      padding: 3px;
+      border: 1px solid rgba(255, 220, 166, 0.82);
+      border-radius: clamp(10px, 2.6vw, 24px);
+      background: linear-gradient(145deg, rgba(31, 37, 53, 0.84), rgba(15, 20, 35, 0.88));
+      box-shadow: 0 0 22px rgba(255, 196, 123, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      animation: countdownCardReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both, countdownCardGlow 3.8s ease-in-out infinite alternate;
+    }
+    html[data-page="countdown"] .hero-countdown .glass-card:nth-child(2) { animation-delay: 0.12s, 0s; }
+    html[data-page="countdown"] .hero-countdown .glass-card:nth-child(3) { animation-delay: 0.24s, 0.2s; }
+    html[data-page="countdown"] .hero-countdown .glass-card:nth-child(4) { animation-delay: 0.36s, 0.4s; }
+    html[data-page="countdown"] .hero-countdown .glass-card::after {
+      display: none;
+    }
+    html[data-page="countdown"] .cd-digit-box {
+      height: 55%;
+      flex: 0 0 55%;
+    }
+    html[data-page="countdown"] .hero-countdown .cd-digit {
+      font-size: clamp(1.25rem, 4.8svh, 3.8rem);
+      background: linear-gradient(180deg, #fff8e9, #f1c987 90%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(255, 217, 138, 0.3);
+    }
+    html[data-page="countdown"] .hero-countdown .cd-digit.flip {
+      animation: countdownDigitFlip 0.42s ease-out;
+    }
+    html[data-page="countdown"] .hero-countdown.last-day .cd-digit {
+      font-size: clamp(1.25rem, 4.8svh, 3.8rem);
+    }
+    html[data-page="countdown"] .hero-countdown .cd-label {
+      margin-top: 2px;
+      color: #f3dfc5;
+      font-size: clamp(6px, 1.3svh, 10px);
+      letter-spacing: 0.16em;
+    }
+    html[data-page="countdown"][data-unlocked="true"] #countdownGrid {
+      display: grid !important;
+    }
+    html[data-page="countdown"] .start-cta-wrap.visible {
+      position: absolute;
+      bottom: -3.2rem;
+      left: 50%;
+      gap: 8px;
+      padding: 10px 14px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    html[data-page="countdown"] .start-cta-wrap .eyebrow {
+      color: #fff3dc;
+      font-size: 9px;
+    }
+    html[data-page="countdown"] .start-btn {
+      padding: 9px 18px;
+      font-size: 10px;
+    }
+    @keyframes countdownCardReveal {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes countdownCardGlow {
+      from { box-shadow: 0 0 14px rgba(255, 196, 123, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+      to { box-shadow: 0 0 26px rgba(255, 196, 123, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32); }
+    }
+    @keyframes countdownDigitFlip {
+      from { transform: translateY(24%) rotateX(-35deg); filter: blur(2px); }
+      to { transform: translateY(0) rotateX(0); filter: blur(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-page="countdown"] .hero-countdown .glass-card {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1587,23 +1529,6 @@
        ======================================================================== -->
   <nav class="nav" id="navbar">
     <a href="?page=countdown" class="brand"><span>✦</span> DOLLY</a>
-    <div class="music-control">
-      <button class="music-toggle" id="musicToggle" type="button" aria-label="Open love songs player" aria-expanded="false" aria-controls="musicPanel">
-        <svg class="music-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 18V5l12-2v13"></path>
-          <circle cx="6" cy="18" r="3"></circle>
-          <circle cx="18" cy="16" r="3"></circle>
-        </svg>
-      </button>
-      <div class="music-panel" id="musicPanel" role="region" aria-label="Love songs player" hidden>
-        <p class="music-panel-title">A softer kind of love</p>
-        <p class="music-panel-copy">20 songs, shuffled and repeated until the countdown ends. Add the audio files to the songs folder.</p>
-        <p class="music-status" id="musicStatus" role="status" aria-live="polite">Tap the music icon to start the playlist.</p>
-        <div class="music-player-frame" role="region" aria-label="Love songs player">
-          <audio class="music-audio" id="musicAudio" controls preload="none" aria-label="Birthday love songs"></audio>
-        </div>
-      </div>
-    </div>
   </nav>
 
   <!-- ========================================================================
@@ -1611,84 +1536,6 @@
        ======================================================================== -->
   <header class="hero-countdown" id="countdown">
     <div class="hero-bg-grad" aria-hidden="true"></div>
-    <svg class="floral-art" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <radialGradient id="countdownPetal" cx="38%" cy="30%" r="75%">
-          <stop offset="0" stop-color="#fffaf0"></stop>
-          <stop offset="0.62" stop-color="#f2d9c8"></stop>
-          <stop offset="1" stop-color="#d7ae9c"></stop>
-        </radialGradient>
-        <linearGradient id="countdownLeafColor" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#dce0ca"></stop>
-          <stop offset="1" stop-color="#9eaa85"></stop>
-        </linearGradient>
-        <g id="countdownRose">
-          <g fill="url(#countdownPetal)" stroke="#d7bda2" stroke-opacity="0.62" stroke-width="1.2">
-            <ellipse cy="-23" rx="14" ry="28"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(45)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(90)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(135)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(180)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(225)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(270)"></ellipse>
-            <ellipse cy="-23" rx="14" ry="28" transform="rotate(315)"></ellipse>
-          </g>
-          <circle r="14" fill="#dfc18d"></circle>
-          <path d="M-7 1c2-7 11-7 12-1 1 4-5 7-8 4-2-2 0-5 3-5" fill="none" stroke="#b48b57" stroke-linecap="round" stroke-width="2"></path>
-        </g>
-        <g id="countdownLeaf">
-          <path d="M0 0C18-27 44-25 51-18 46 8 24 20 0 0Z" fill="url(#countdownLeafColor)" stroke="#aab08e" stroke-width="1.2"></path>
-          <path d="M4-1 44-17" fill="none" stroke="#f3edda" stroke-opacity="0.85" stroke-width="1.2"></path>
-        </g>
-      </defs>
-      <g class="floral-desktop">
-        <g fill="none" stroke="#b9a17f" stroke-opacity="0.72" stroke-width="2">
-          <path d="M-25 275C75 230 82 128 157 52c45-45 82-35 132-28"></path>
-          <path d="M1445 280c-100-55-93-150-168-220-45-42-85-34-140-26"></path>
-          <path d="M1465 945c-122-84-120-208-207-275-49-38-85-21-136 12"></path>
-          <path d="M-15 940c72-65 74-144 137-191 42-32 81-18 123 12"></path>
-        </g>
-        <g>
-          <use href="#countdownLeaf" transform="translate(49 207) rotate(-35) scale(.9)"></use>
-          <use href="#countdownLeaf" transform="translate(98 144) rotate(195) scale(.8)"></use>
-          <use href="#countdownLeaf" transform="translate(173 77) rotate(-40) scale(.7)"></use>
-          <use href="#countdownLeaf" transform="translate(1391 208) rotate(210) scale(.9)"></use>
-          <use href="#countdownLeaf" transform="translate(1333 132) rotate(-20) scale(.8)"></use>
-          <use href="#countdownLeaf" transform="translate(1279 74) rotate(190) scale(.7)"></use>
-          <use href="#countdownLeaf" transform="translate(1306 738) rotate(205) scale(1)"></use>
-          <use href="#countdownLeaf" transform="translate(1394 828) rotate(-30) scale(.8)"></use>
-          <use href="#countdownLeaf" transform="translate(92 811) rotate(195) scale(.8)"></use>
-          <use href="#countdownRose" transform="translate(72 100) scale(1.16)"></use>
-          <use href="#countdownRose" transform="translate(217 43) scale(.75)"></use>
-          <use href="#countdownRose" transform="translate(1390 118) scale(1.05)"></use>
-          <use href="#countdownRose" transform="translate(1288 52) scale(.72)"></use>
-          <use href="#countdownRose" transform="translate(1370 792) scale(1.25)"></use>
-          <use href="#countdownRose" transform="translate(1255 864) scale(.78)"></use>
-          <use href="#countdownRose" transform="translate(42 854) scale(.76)"></use>
-        </g>
-      </g>
-      <g class="floral-mobile">
-        <g fill="none" stroke="#b9a17f" stroke-opacity="0.72" stroke-width="2">
-          <path d="M-10 265C64 210 14 114 87 49c34-30 70-35 101-26"></path>
-          <path d="M460 250c-72-45-32-140-100-199-31-27-67-34-104-25"></path>
-          <path d="M460 930c-87-72-27-172-103-235-31-26-66-25-100-4"></path>
-          <path d="M-10 930c67-61 25-145 87-196 31-25 66-28 97-12"></path>
-        </g>
-        <g>
-          <use href="#countdownLeaf" transform="translate(23 210) rotate(-35) scale(.85)"></use>
-          <use href="#countdownLeaf" transform="translate(66 116) rotate(195) scale(.75)"></use>
-          <use href="#countdownLeaf" transform="translate(422 193) rotate(210) scale(.85)"></use>
-          <use href="#countdownLeaf" transform="translate(385 105) rotate(-20) scale(.72)"></use>
-          <use href="#countdownLeaf" transform="translate(380 745) rotate(205) scale(.9)"></use>
-          <use href="#countdownLeaf" transform="translate(35 765) rotate(195) scale(.76)"></use>
-          <use href="#countdownRose" transform="translate(35 92) scale(.88)"></use>
-          <use href="#countdownRose" transform="translate(422 115) scale(.82)"></use>
-          <use href="#countdownRose" transform="translate(414 805) scale(.94)"></use>
-          <use href="#countdownRose" transform="translate(30 842) scale(.72)"></use>
-        </g>
-      </g>
-    </svg>
-    <div class="falling-petals" id="fallingPetals" aria-hidden="true"></div>
     <div class="countdown-stars" aria-hidden="true"></div>
     <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
 
@@ -1737,11 +1584,16 @@
       <!-- Appears at zero (or when testing ending) -->
       <div class="start-cta-wrap" id="startCtaWrap">
         <div class="eyebrow" style="margin-bottom:0;">The moment has arrived ✨</div>
-        <a class="start-btn" href="?page=portrait" data-next-page="portrait">Next page · 3D Scene →</a>
+        <a class="start-btn" href="?page=celebration" data-next-page="celebration">Open birthday surprise →</a>
       </div>
 
     </div>
   </header>
+
+  <section id="celebration" aria-label="Birthday rose and fireworks animation">
+    <iframe src="hh.html" title="Dolly's rose, fireworks, and birthday messages"></iframe>
+    <a class="lux-btn primary celebration-next" href="?page=portrait" data-next-page="portrait">Next page · 3D Scene →</a>
+  </section>
 
   <!-- ========================================================================
        PAGE 2: WISHES (LETTER-BY-LETTER REVEAL + 5 COLOUR WORLDS)
@@ -1881,200 +1733,13 @@ Happy Birthday once again, Dolly!`;
     const activePage = document.documentElement.dataset.page;
     const pageTitles = {
       countdown: 'Countdown',
+      celebration: 'Birthday Celebration',
       portrait: '3D Scene',
       wishes: 'Birthday Wishes',
       compliments: '100 Compliments',
       letter: 'A Letter for Dolly'
     };
     document.title = `${pageTitles[activePage]} — Dolly | Luxury Birthday Experience`;
-
-    const musicToggle = document.getElementById('musicToggle');
-    const musicPanel = document.getElementById('musicPanel');
-    const musicStatus = document.getElementById('musicStatus');
-    const musicAudio = document.getElementById('musicAudio');
-    const songs = [
-      { name: 'Shape of You', file: 'songs/shape_of_you.aac' },
-      { name: 'Believer', file: 'songs/believer.mp3' },
-      { name: 'Faded', file: 'songs/faded.mp3' },
-      { name: 'Arijit Singh - Kesariya', file: 'songs/kesariya.mp3' },
-      { name: 'Apna Bana Le', file: 'songs/apna_bana_le.mp3' },
-      { name: 'Heeriye', file: 'songs/heeriye.mp3' },
-      { name: 'Tum Hi Ho', file: 'songs/tum_hi_ho.mp3' },
-      { name: 'Raataan Lambiyan', file: 'songs/raatan_lambiyan.mp3' },
-      { name: 'Chaleya', file: 'songs/chaleya.mp3' },
-      { name: 'Husn', file: 'songs/husn.mp3' },
-      { name: 'Pehle Bhi Main', file: 'songs/pehle_bhi_main.mp3' },
-      { name: 'Satranga', file: 'songs/satranga.mp3' },
-      { name: 'Tera Ban Jaunga', file: 'songs/tera_ban_jaunga.mp3' },
-      { name: 'Dil Diyan Gallan', file: 'songs/dil_diyan_gallan.mp3' },
-      { name: 'Levitating', file: 'songs/levitating.mp3' },
-      { name: 'Blinding Lights', file: 'songs/blinding_lights.mp3' },
-      { name: 'Perfect', file: 'songs/perfect.mp3' },
-      { name: 'Senorita', file: 'songs/senorita.mp3' },
-      { name: 'Attention', file: 'songs/attention.mp3' },
-      { name: 'Closer', file: 'songs/closer.mp3' }
-    ];
-    const musicThemes = ['rose', 'lavender', 'peach', 'lilac'];
-    let playlistOrder = [];
-    let playlistPosition = 0;
-    let currentSong = null;
-    let musicThemeIndex = -1;
-    let songLoadToken = 0;
-    let themedSongLoadToken = -1;
-    let loadErrorsThisCycle = 0;
-    musicToggle.hidden = Date.now() >= TARGET_DATE.getTime();
-    musicToggle.addEventListener('click', () => {
-      const isOpening = musicPanel.hidden;
-      musicPanel.hidden = !isOpening;
-      musicToggle.setAttribute('aria-expanded', String(isOpening));
-      musicToggle.setAttribute('aria-label', isOpening ? 'Close love songs player' : 'Open love songs player');
-      if (isOpening) {
-        startLocalMusic();
-      }
-    });
-    function setMusicStatus(message, isError) {
-      musicStatus.textContent = message;
-      musicStatus.classList.toggle('error', Boolean(isError));
-    }
-    function shufflePlaylist() {
-      playlistOrder = songs.map((song, index) => index);
-      for (let index = playlistOrder.length - 1; index > 0; index--) {
-        const swapIndex = Math.floor(Math.random() * (index + 1));
-        [playlistOrder[index], playlistOrder[swapIndex]] = [playlistOrder[swapIndex], playlistOrder[index]];
-      }
-      playlistPosition = 0;
-    }
-    function attemptSongPlayback(song) {
-      const playRequest = musicAudio.play();
-      if (playRequest && typeof playRequest.catch === 'function') {
-        playRequest.catch(error => {
-          if (error && error.name === 'NotAllowedError') {
-            setMusicStatus(`Press play in the player to start ${song.name}.`, true);
-          } else if (!error || (error.name !== 'NotSupportedError' && error.name !== 'AbortError')) {
-            setMusicStatus(`Can't play ${song.file}. Check that the audio file is valid and supported.`, true);
-          }
-        });
-      }
-    }
-    function playCurrentSong() {
-      if (Date.now() >= TARGET_DATE.getTime()) {
-        stopBirthdayMusic();
-        return;
-      }
-      currentSong = songs[playlistOrder[playlistPosition]];
-      songLoadToken++;
-      musicAudio.src = currentSong.file;
-      musicAudio.load();
-      setMusicStatus(`Loading ${currentSong.name}…`);
-      attemptSongPlayback(currentSong);
-    }
-    function startLocalMusic() {
-      if (Date.now() >= TARGET_DATE.getTime()) {
-        musicToggle.hidden = true;
-        stopBirthdayMusic();
-        return;
-      }
-      if (!playlistOrder.length) shufflePlaylist();
-      if (musicAudio.paused) {
-        if (currentSong) attemptSongPlayback(currentSong);
-        else playCurrentSong();
-      }
-    }
-    function stopBirthdayMusic() {
-      currentSong = null;
-      musicAudio.pause();
-      musicAudio.removeAttribute('src');
-      musicAudio.load();
-      delete document.documentElement.dataset.musicTheme;
-    }
-    musicAudio.addEventListener('playing', () => {
-      if (!currentSong) return;
-      if (themedSongLoadToken !== songLoadToken) {
-        themedSongLoadToken = songLoadToken;
-        musicThemeIndex = (musicThemeIndex + 1) % musicThemes.length;
-        document.documentElement.dataset.musicTheme = musicThemes[musicThemeIndex];
-      }
-      loadErrorsThisCycle = 0;
-      setMusicStatus(`Now playing: ${currentSong.name}`);
-    });
-    musicAudio.addEventListener('error', () => {
-      if (!currentSong) return;
-      loadErrorsThisCycle++;
-      if (loadErrorsThisCycle >= playlistOrder.length) {
-        setMusicStatus('No playable songs were found. Check the audio files in songs/.', true);
-        musicAudio.pause();
-        return;
-      }
-      const failedFile = currentSong.file;
-      setMusicStatus(`Skipping unavailable file: ${failedFile}`);
-      playlistPosition++;
-      if (playlistPosition >= playlistOrder.length) shufflePlaylist();
-      playCurrentSong();
-    });
-    musicAudio.addEventListener('ended', () => {
-      if (Date.now() >= TARGET_DATE.getTime()) {
-        stopBirthdayMusic();
-        return;
-      }
-      playlistPosition++;
-      if (playlistPosition >= playlistOrder.length) shufflePlaylist();
-      playCurrentSong();
-    });
-    musicAudio.addEventListener('pause', () => {
-      if (currentSong && musicAudio.currentTime > 0 && !musicAudio.ended) {
-        setMusicStatus(`Paused: ${currentSong.name}`);
-      }
-    });
-    if (Date.now() < TARGET_DATE.getTime()) {
-      setMusicStatus('Tap the music icon to start. Add the audio files to songs/.');
-    }
-    document.addEventListener('pointerdown', event => {
-      if (musicPanel.hidden || musicPanel.contains(event.target) || musicToggle.contains(event.target)) return;
-      musicPanel.hidden = true;
-      musicToggle.setAttribute('aria-expanded', 'false');
-      musicToggle.setAttribute('aria-label', 'Open love songs player');
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || musicPanel.hidden) return;
-      musicPanel.hidden = true;
-      musicToggle.setAttribute('aria-expanded', 'false');
-      musicToggle.setAttribute('aria-label', 'Open love songs player');
-      musicToggle.focus();
-    });
-
-    if (activePage === 'countdown') {
-      const floralArt = document.querySelector('.floral-art');
-      const mobileFloralArt = floralArt.querySelector('.floral-mobile');
-      const updateFloralViewBox = () => {
-        if (window.matchMedia('(max-width: 640px)').matches) {
-          const viewWidth = 900 * window.innerWidth / window.innerHeight;
-          floralArt.setAttribute('viewBox', `0 0 ${viewWidth} 900`);
-          mobileFloralArt.setAttribute('transform', `scale(${viewWidth / 450} 1)`);
-        } else {
-          floralArt.setAttribute('viewBox', '0 0 1440 900');
-          mobileFloralArt.removeAttribute('transform');
-        }
-      };
-      updateFloralViewBox();
-      window.addEventListener('resize', updateFloralViewBox, { passive: true });
-
-      if (!reducedMotion) {
-        const fallingPetals = document.getElementById('fallingPetals');
-        for (let index = 0; index < 16; index++) {
-          const flower = document.createElement('span');
-          const duration = 17 + Math.random() * 15;
-          flower.className = index % 5 === 0 ? 'falling-petal falling-flower' : 'falling-petal';
-          flower.style.setProperty('--petal-left', `${Math.random() * 100}%`);
-          flower.style.setProperty('--petal-size', `${8 + Math.random() * 9}px`);
-          flower.style.setProperty('--petal-drift', `${-55 + Math.random() * 110}px`);
-          flower.style.setProperty('--petal-end', `${-70 + Math.random() * 140}px`);
-          flower.style.setProperty('--fall-duration', `${duration}s`);
-          flower.style.setProperty('--fall-delay', `${-Math.random() * duration}s`);
-          flower.setAttribute('aria-hidden', 'true');
-          fallingPetals.appendChild(flower);
-        }
-      }
-    }
 
     window.addEventListener('scroll', () => {
       navbar.classList.toggle('scrolled', window.scrollY > 36);
@@ -2250,15 +1915,17 @@ Happy Birthday once again, Dolly!`;
     function enterStartState() {
       cdState = 'done';
       document.documentElement.dataset.unlocked = 'true';
-      musicToggle.hidden = true;
-      musicPanel.hidden = true;
-      musicToggle.setAttribute('aria-expanded', 'false');
-      musicToggle.setAttribute('aria-label', 'Open love songs player');
-      stopBirthdayMusic();
       heroSection.classList.remove('final-ten');
       heroSection.classList.remove('last-day');
       countdownGrid.style.display = 'none';
       startCtaWrap.classList.add('visible');
+      if (document.documentElement.dataset.page === 'countdown') {
+        window.setTimeout(() => {
+          if (document.documentElement.dataset.page === 'countdown' && cdState === 'done') {
+            window.location.href = '?page=celebration';
+          }
+        }, 3200);
+      }
     }
 
     function tickCountdown() {

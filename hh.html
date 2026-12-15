@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Dolly — 3D Generative Rose</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #glitch-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Minimal dedication badge */
+    .hud-top-left {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 3;
+      pointer-events: none;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 190, 220, 0.24);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(30, 12, 24, 0.68), rgba(0, 0, 0, 0.3));
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 0 18px rgba(255, 105, 180,  0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      color: #ffe6f1;
+      text-shadow: 0 0 16px rgba(255, 105, 180, 0.45);
+    }
+
+    /* Bottom interactive stage legend */
+    .hud-bottom {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      gap: 18px;
+      font-size: 11px;
+      background: linear-gradient(135deg, rgba(20, 10, 18, 0.78), rgba(0, 0, 0, 0.58));
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 190, 220, 0.18);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .stage-dot {
+      color: rgba(255, 255, 255, 0.42);
+      cursor: pointer;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    .stage-dot.active {
+      color: #ff7ab8;
+      text-shadow: 0 0 10px rgba(255, 105, 180, 0.8);
+    }
+
+    .stage-dot.stem-active {
+      color: #5eead4;
+      text-shadow: 0 0 10px rgba(94, 234, 212, 0.8);
+    }
+
+    @media (max-width: 520px) {
+      .hud-top-left {
+        top: 16px;
+        left: 16px;
+      }
+
+      .hud-bottom {
+        bottom: 16px;
+        gap: 12px;
+        padding: 9px 14px;
+        font-size: 10px;
+      }
+
+    }
+
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="webgl-container"></div>
+  <canvas id="glitch-canvas"></canvas>
+
+  <div class="hud-top-left">
+    <span>Dolly</span><span aria-hidden="true"> ✦</span>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="stage-dot" data-jump="0">• bud</div>
+    <div class="stage-dot" data-jump="4.5">• stem</div>
+    <div class="stage-dot" data-jump="6.5">• bloom</div>
+    <div class="stage-dot" data-jump="11.0">• macro</div>
+  </div>
+
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==========================================
+    // CONFIG — Customize text or loop duration
+    // ==========================================
+    const PHRASE_TEXT = "Happy Birthday Dolly";
+    const ENDING_MESSAGES = [
+      ["Happy Birthday", "Dolly"],
+      ["Wishing you endless", "happiness and joy"],
+      ["May all your dreams", "come true"],
+      ["Keep smiling and", "keep shining"],
+      ["May your year be", "full of love"],
+      ["You deserve the", "very best"],
+      ["Stay wonderful,", "Dolly"],
+      ["Sending you a big hug", "Dolly"],
+      ["Celebrate big!", "With love"]
+    ];
+    const TEXT_SEQUENCE_START = 19.0;
+    const TEXT_HOLD_DURATION = 3.2;
+    const TEXT_SEQUENCE_END = TEXT_SEQUENCE_START + ENDING_MESSAGES.length * TEXT_HOLD_DURATION;
+    const LOOP_DURATION = TEXT_SEQUENCE_END + 4.0;
+    const TOTAL_INSTANCES = 22000;
+
+    // ==========================================
+    // 1. SCENE, CAMERA & RENDERER SETUP
+    // ==========================================
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030817);
+    scene.fog = new THREE.FogExp2(0x000000, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.05,
+      100
+    );
+    camera.position.set(0, 1.4, 9.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 16;
+
+    let userInteracting = false;
+    let lastInteractionTime = -999;
+    controls.addEventListener('start', () => {
+      userInteracting = true;
+      lastInteractionTime = performance.now() * 0.001;
+    });
+    controls.addEventListener('end', () => {
+      userInteracting = false;
+      lastInteractionTime = performance.now() * 0.001;
+    });
+
+    // ==========================================
+    // 2. HIGH-DPI TYPOGRAPHY TEXTURE ATLAS
+    // ==========================================
+    function createPhraseTexture(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Crisp serif typography for macro readability
+      ctx.font = '600 74px Georgia, "Times New Roman", serif';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    const phraseTexture = createPhraseTexture(PHRASE_TEXT);
+
+    function createTextParticleTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 5, 32, 32, 31);
+      gradient.addColorStop(0, 'rgba(255,255,255,1)');
+      gradient.addColorStop(0.72, 'rgba(255,255,255,0.95)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function createBirthdayTextTargets(lines, count) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      let fontSize = 168;
+      ctx.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`;
+      const maxLineWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
+      if (maxLineWidth > 1460) {
+        fontSize *= 1460 / maxLineWidth;
+      }
+      ctx.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`;
+      ctx.fillText(lines[0], 800, 150);
+      ctx.fillText(lines[1], 800, 360);
+
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const samples = [];
+      for (let y = 0; y < canvas.height; y += 3) {
+        for (let x = 0; x < canvas.width; x += 3) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] > 128) {
+            samples.push([
+              ((x / canvas.width) - 0.5) * 7.2,
+              (0.5 - y / canvas.height) * 3.4
+            ]);
+          }
+        }
+      }
+
+      return Array.from({ length: count }, () => {
+        const point = samples[Math.floor(Math.random() * samples.length)];
+        return new THREE.Vector3(
+          point[0] + (Math.random() - 0.5) * 0.012,
+          point[1] + (Math.random() - 0.5) * 0.012,
+          (Math.random() - 0.5) * 0.28
+        );
+      });
+    }
+
+    // ==========================================
+    // 3. PARAMETRIC 3D ROSE GENERATOR
+    // ==========================================
+    const particles = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~137.508 deg
+
+    // Color palette matching the rose video
+    const cDeepRose   = new THREE.Color('#b5175c');
+    const cMidPink    = new THREE.Color('#ff3b8d');
+    const cBrightPink = new THREE.Color('#ff80b5');
+    const cSoftWhite  = new THREE.Color('#ffe6f0');
+    const cPureWhite  = new THREE.Color('#ffffff');
+
+    const cStemDark   = new THREE.Color('#15803d');
+    const cStemMid    = new THREE.Color('#22c55e');
+    const cStemLight  = new THREE.Color('#86efac');
+
+    // Helper: compute a point on a rose petal for (u in [-1, 1], v in [0, 1])
+    function evalPetalPoint(u, v, layerT, petalIndex, bloom) {
+      const widthEnv = Math.sin(Math.pow(v, 0.62) * Math.PI) * (1.0 - 0.18 * v * v);
+      const localX = u * widthEnv * (0.45 + layerT * 0.95);
+
+      const petalHeight = 1.65 + layerT * 1.15;
+      const baseTilt = 0.14 + Math.pow(layerT, 1.15) * (0.18 + bloom * 0.98);
+
+      const cupDepth = (1.0 - u * u) * (0.16 + layerT * 0.22);
+      const tipCurl = Math.pow(v, 2.7) * (0.12 + bloom * 0.55 * layerT);
+      const ruffle = Math.sin(u * 4.5 + petalIndex * 1.3) * 0.045 * v * v * bloom;
+
+      const radial = (0.16 + layerT * (0.42 + bloom * 0.68)) + v * Math.sin(baseTilt) * petalHeight + tipCurl - cupDepth + ruffle;
+      const y = -0.35 + v * Math.cos(baseTilt) * petalHeight - Math.pow(v, 3.0) * bloom * layerT * 0.42;
+
+      const angle = petalIndex * goldenAngle;
+      const x = Math.cos(angle) * radial - Math.sin(angle) * localX;
+      const z = Math.sin(angle) * radial + Math.cos(angle) * localX;
+
+      return new THREE.Vector3(x, y, z);
+    }
+
+    // A) Generate 38 layered petals (~19,400 phrase instances)
+    const NUM_PETALS = 38;
+    const PETAL_INSTANCES = 19400;
+    const perPetal = Math.floor(PETAL_INSTANCES / NUM_PETALS);
+
+    for (let p = 0; p < NUM_PETALS; p++) {
+      const layerT = p / (NUM_PETALS - 1);
+      const cols = Math.max(5, Math.round(6 + layerT * 7));
+      const rows = Math.ceil(perPetal / cols);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (particles.length >= PETAL_INSTANCES) break;
+
+          const u = ((c + 0.5) / cols) * 2 - 1 + (Math.random() - 0.5) * 0.08;
+          const v = ((r + 0.5) / rows) * 0.96 + 0.02 + (Math.random() - 0.5) * 0.03;
+
+          const col = new THREE.Color();
+          if (v > 0.84) {
+            col.copy(cSoftWhite).lerp(cPureWhite, (v - 0.84) / 0.16);
+          } else if (v > 0.45) {
+            col.copy(cMidPink).lerp(cBrightPink, (v - 0.45) / 0.39);
+          } else {
+            col.copy(cDeepRose).lerp(cMidPink, v / 0.45);
+          }
+          col.multiplyScalar(0.82 + Math.random() * 0.35);
+
+          const scale = (0.14 + layerT * 0.09) * (0.78 + Math.random() * 0.52);
+
+          particles.push({
+            type: 'petal',
+            u: THREE.MathUtils.clamp(u, -0.98, 0.98),
+            v: THREE.MathUtils.clamp(v, 0.02, 0.99),
+            layerT,
+            petalIndex: p,
+            color: col,
+            scale,
+            glitchOffset: new THREE.Vector3(
+              (Math.random() - 0.5) * 14,
+              (Math.random() - 0.5) * 1.4,
+              (Math.random() - 0.5) * 5
+            ),
+            revealOrder: (1 - layerT) * 0.45 + Math.random() * 0.55
+          });
+        }
+      }
+    }
+
+    // B) Generate Stem, Sepals & Leaves (~2,600 phrase instances)
+    while (particles.length < TOTAL_INSTANCES) {
+      const idx = particles.length - PETAL_INSTANCES;
+      const totalStem = TOTAL_INSTANCES - PETAL_INSTANCES;
+      const t = idx / totalStem;
+
+      const col = new THREE.Color().copy(cStemDark).lerp(
+        Math.random() > 0.35 ? cStemMid : cStemLight,
+        Math.random()
+      );
+
+      let pos = new THREE.Vector3();
+      let tangent = new THREE.Vector3(1, 0, 0);
+      let normal = new THREE.Vector3(0, 0, 1);
+      let scale = 0.13 + Math.random() * 0.06;
+
+      if (t < 0.55) {
+        const st = t / 0.55;
+        const y = -0.35 - st * 3.7;
+        const curveX = Math.sin(st * 2.4) * 0.18;
+        const curveZ = Math.cos(st * 1.8) * 0.12;
+        const theta = Math.random() * Math.PI * 2;
+        const rad = 0.08 + Math.random() * 0.05;
+
+        pos.set(
+          curveX + Math.cos(theta) * rad,
+          y,
+          curveZ + Math.sin(theta) * rad
+        );
+        normal.set(Math.cos(theta), 0.1, Math.sin(theta)).normalize();
+        tangent.set(-Math.sin(theta), 0.25, Math.cos(theta)).normalize();
+      } else if (t < 0.72) {
+        const sepalIdx = Math.floor(Math.random() * 5);
+        const sAngle = (sepalIdx / 5) * Math.PI * 2 + 0.3;
+        const sv = Math.random();
+        const su = (Math.random() - 0.5) * (1 - sv * 0.7) * 0.45;
+        const rOut = 0.25 + sv * 0.85;
+        const y = -0.38 - Math.pow(sv, 1.6) * 0.35;
+
+        pos.set(
+          Math.cos(sAngle) * rOut - Math.sin(sAngle) * su,
+          y,
+          Math.sin(sAngle) * rOut + Math.cos(sAngle) * su
+        );
+        normal.set(Math.cos(sAngle) * 0.4, -0.9, Math.sin(sAngle) * 0.4).normalize();
+        tangent.set(-Math.sin(sAngle), 0, Math.cos(sAngle)).normalize();
+      } else {
+        const side = Math.random() > 0.5 ? 1 : -1;
+        const baseY = side > 0 ? -1.75 : -2.55;
+        const lv = Math.random();
+        const lu = (Math.random() - 0.5) * Math.sin(lv * Math.PI) * 0.75;
+        const reach = 0.15 + lv * 1.35;
+
+        pos.set(
+          side * reach,
+          baseY + Math.sin(lv * Math.PI) * 0.28 - lv * 0.18,
+          lu
+        );
+        normal.set(-side * 0.25, 0.95, 0.15).normalize();
+        tangent.set(side, 0.15, 0).normalize();
+        scale = 0.14 + Math.random() * 0.06;
+      }
+
+      particles.push({
+        type: 'stem',
+        staticPos: pos,
+        staticTangent: tangent,
+        staticNormal: normal,
+        color: col,
+        scale,
+        glitchOffset: new THREE.Vector3(
+          (Math.random() - 0.5) * 12,
+          (Math.random() - 0.5) * 1.2,
+          (Math.random() - 0.5) * 4
+        ),
+        revealOrder: Math.random() * 0.5
+      });
+    }
+
+    const birthdayTextTargets = ENDING_MESSAGES.map((lines) =>
+      createBirthdayTextTargets(lines, TOTAL_INSTANCES)
+    );
+    const textParticleTexture = createTextParticleTexture();
+
+    // ==========================================
+    // 4. INSTANCED MESH SETUP (1 DRAW CALL)
+    // ==========================================
+    const quadGeo = new THREE.PlaneGeometry(1.0, 0.24);
+    const quadMat = new THREE.MeshBasicMaterial({
+      map: phraseTexture,
+      transparent: true,
+      alphaTest: 0.14,
+      depthWrite: true,
+      side: THREE.DoubleSide
+    });
+
+    const instancedRose = new THREE.InstancedMesh(quadGeo, quadMat, TOTAL_INSTANCES);
+    instancedRose.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+    for (let i = 0; i < TOTAL_INSTANCES; i++) {
+      instancedRose.setColorAt(i, particles[i].color);
+    }
+    instancedRose.instanceColor.needsUpdate = true;
+
+    const roseGroup = new THREE.Group();
+    roseGroup.add(instancedRose);
+    scene.add(roseGroup);
+
+    const FIREWORK_BURST_COUNT = 8;
+    const SPARKS_PER_BURST = 64;
+    const FIREWORK_CYCLE = 8.0;
+    const FIREWORK_LAUNCH_TIME = 0.65;
+    const FIREWORK_BURST_TIME = 2.8;
+    const fireworkColors = ['#38bdf8', '#60a5fa', '#818cf8', '#22d3ee', '#fbbf24', '#f472b6', '#fb7185', '#2dd4bf'];
+    const fireworkAnchors = [
+      [-0.72, 0.54], [-0.28, 0.77], [0.2, 0.72], [0.72, 0.45],
+      [0.72, -0.48], [0.25, -0.72], [-0.24, -0.7], [-0.73, -0.34]
+    ];
+    const fireworkParticles = [];
+    const fireworkGlowCanvas = document.createElement('canvas');
+    fireworkGlowCanvas.width = 32;
+    fireworkGlowCanvas.height = 32;
+    const fireworkGlowContext = fireworkGlowCanvas.getContext('2d');
+    const fireworkGlow = fireworkGlowContext.createRadialGradient(16, 16, 1, 16, 16, 16);
+    fireworkGlow.addColorStop(0, 'rgba(255,255,255,1)');
+    fireworkGlow.addColorStop(0.45, 'rgba(255,255,255,0.92)');
+    fireworkGlow.addColorStop(1, 'rgba(255,255,255,0)');
+    fireworkGlowContext.fillStyle = fireworkGlow;
+    fireworkGlowContext.fillRect(0, 0, 32, 32);
+    const fireworkGlowTexture = new THREE.CanvasTexture(fireworkGlowCanvas);
+    fireworkGlowTexture.colorSpace = THREE.SRGBColorSpace;
+    const fireworkGeometry = new THREE.PlaneGeometry(1, 1);
+    const fireworkMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      map: fireworkGlowTexture,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const backgroundFireworks = new THREE.InstancedMesh(
+      fireworkGeometry,
+      fireworkMaterial,
+      FIREWORK_BURST_COUNT * SPARKS_PER_BURST
+    );
+    backgroundFireworks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    backgroundFireworks.frustumCulled = false;
+
+    const fireworkBursts = Array.from({ length: FIREWORK_BURST_COUNT }, (_, i) => {
+      const burst = {
+        screenX: fireworkAnchors[i][0] + (Math.random() - 0.5) * 0.08,
+        screenY: fireworkAnchors[i][1] + (Math.random() - 0.5) * 0.08,
+        phase: i * (FIREWORK_CYCLE / FIREWORK_BURST_COUNT),
+        color: new THREE.Color(fireworkColors[i % fireworkColors.length])
+      };
+
+      for (let spark = 0; spark < SPARKS_PER_BURST; spark++) {
+        const angle = (spark / SPARKS_PER_BURST) * Math.PI * 2 + (Math.random() - 0.5) * 0.09;
+        const color = burst.color.clone();
+        if (spark % 6 === 0) color.lerp(new THREE.Color('#ffffff'), 0.7);
+        const index = i * SPARKS_PER_BURST + spark;
+        backgroundFireworks.setColorAt(index, color);
+        fireworkParticles.push({
+          burstIndex: i,
+          angle,
+          speed: 0.72 + Math.random() * 0.82,
+          trail: Math.random() * 0.18,
+          sparkle: spark % 6 === 0
+        });
+      }
+      return burst;
+    });
+    backgroundFireworks.instanceColor.needsUpdate = true;
+    scene.add(camera);
+    camera.add(backgroundFireworks);
+
+    // ==========================================
+    // 5. 2D GLITCH SCANLINE OVERLAY
+    // ==========================================
+    const glitchCanvas = document.getElementById('glitch-canvas');
+    const gCtx = glitchCanvas.getContext('2d');
+
+    function resizeGlitch() {
+      glitchCanvas.width = window.innerWidth;
+      glitchCanvas.height = window.innerHeight;
+    }
+    resizeGlitch();
+
+    function renderGlitchStreaks(intensity) {
+      gCtx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+      if (intensity <= 0.01) return;
+
+      const count = Math.floor(28 * intensity);
+      for (let i = 0; i < count; i++) {
+        const y = Math.random() * glitchCanvas.height;
+        const h = 1 + Math.random() * 3.5;
+        const w = (40 + Math.random() * 260) * intensity;
+        const x = (glitchCanvas.width * 0.5) + (Math.random() - 0.5) * glitchCanvas.width * 0.85 - w * 0.5;
+
+        const r = Math.random();
+        if (r < 0.65) {
+          gCtx.fillStyle = `rgba(255, 75, 155, ${0.18 * intensity})`;
+        } else if (r < 0.85) {
+          gCtx.fillStyle = `rgba(94, 234, 212, ${0.15 * intensity})`;
+        } else {
+          gCtx.fillStyle = `rgba(255, 255, 255, ${0.22 * intensity})`;
+        }
+        gCtx.fillRect(x, y, w, h);
+      }
+    }
+
+    // ==========================================
+    // 6. ANIMATION LOOP & CAMERA CHOREOGRAPHY
+    // ==========================================
+    const dummy = new THREE.Object3D();
+    const rotMatrix = new THREE.Matrix4();
+    const pCenter = new THREE.Vector3();
+    const pRight = new THREE.Vector3();
+    const pUp = new THREE.Vector3();
+    const vTangent = new THREE.Vector3();
+    const vBitangent = new THREE.Vector3();
+    const vNormal = new THREE.Vector3();
+    const textRight = new THREE.Vector3(1, 0, 0);
+    const textUp = new THREE.Vector3(0, 1, 0);
+    const textNormal = new THREE.Vector3(0, 0, 1);
+    const textBasis = new THREE.Matrix4().makeBasis(textRight, textUp, textNormal);
+    const textQuaternion = new THREE.Quaternion().setFromRotationMatrix(textBasis);
+    const textPink = new THREE.Color('#ff9ac7');
+    let textLookActive = false;
+
+    const stageDots = document.querySelectorAll('.stage-dot');
+    let timeOffset = 0;
+    const clock = new THREE.Clock();
+
+    stageDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const targetT = parseFloat(dot.dataset.jump);
+        timeOffset = targetT - (clock.getElapsedTime() % LOOP_DURATION);
+      });
+    });
+
+    function smoothstep(edge0, edge1, x) {
+      const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    const fireworkDummy = new THREE.Object3D();
+
+    function updateFireworks(elapsed, macroFactor, textVisible) {
+      const fireworkDepth = 12.5;
+      const viewHalfHeight = fireworkDepth * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const viewHalfWidth = viewHalfHeight * camera.aspect;
+
+      for (let i = 0; i < fireworkParticles.length; i++) {
+        const spark = fireworkParticles[i];
+        const burst = fireworkBursts[spark.burstIndex];
+        const age = (elapsed + burst.phase) % FIREWORK_CYCLE;
+        const instanceScale = 1.0 - macroFactor * 0.45;
+        const originX = burst.screenX * viewHalfWidth;
+        const originY = burst.screenY * viewHalfHeight;
+
+        if (age < FIREWORK_LAUNCH_TIME) {
+          const launchProgress = age / FIREWORK_LAUNCH_TIME;
+          fireworkDummy.position.set(
+            originX + Math.sin(spark.angle) * spark.trail * 0.1,
+            -viewHalfHeight * 0.88 + (originY + viewHalfHeight * 0.88) * launchProgress - spark.trail * 0.45,
+            -fireworkDepth
+          );
+          fireworkDummy.rotation.z = Math.PI / 2;
+          const scale = spark.sparkle ? 0.24 : 0.18;
+          fireworkDummy.scale.set(scale * instanceScale, scale * 0.18 * instanceScale, 1);
+        } else {
+          const explosionAge = age - FIREWORK_LAUNCH_TIME;
+          const fade = THREE.MathUtils.clamp(1.0 - explosionAge / FIREWORK_BURST_TIME, 0, 1);
+          const distance = spark.speed * explosionAge;
+          fireworkDummy.position.set(
+            originX + Math.cos(spark.angle) * distance,
+            originY + Math.sin(spark.angle) * distance - 0.22 * explosionAge * explosionAge,
+            -fireworkDepth
+          );
+          fireworkDummy.rotation.z = spark.angle;
+          const length = (spark.sparkle ? 0.54 : 0.4) * fade * instanceScale;
+          const thickness = (spark.sparkle ? 0.055 : 0.035) * fade * instanceScale;
+          fireworkDummy.scale.set(length, thickness, 1);
+        }
+
+        const screenX = fireworkDummy.position.x / viewHalfWidth;
+        const screenY = fireworkDummy.position.y / viewHalfHeight;
+        if (textVisible && Math.abs(screenX) < 0.84 && Math.abs(screenY) < 0.42) {
+          fireworkDummy.scale.set(0, 0, 0);
+        }
+
+        fireworkDummy.updateMatrix();
+        backgroundFireworks.setMatrixAt(i, fireworkDummy.matrix);
+      }
+
+      backgroundFireworks.instanceMatrix.needsUpdate = true;
+    }
+
+    function updateHudStage(t) {
+      stageDots.forEach(d => d.classList.remove('active', 'stem-active'));
+      if (t < 4.5) {
+        stageDots[0].classList.add('active');
+      } else if (t < 6.5) {
+        stageDots[1].classList.add('stem-active');
+      } else if (t < 11.0) {
+        stageDots[2].classList.add('active');
+      } else {
+        stageDots[3].classList.add('active');
+      }
+    }
+
+    function setTextLook(active) {
+      if (textLookActive === active) return;
+      textLookActive = active;
+      quadMat.map = active ? textParticleTexture : phraseTexture;
+      quadMat.needsUpdate = true;
+
+      for (let i = 0; i < TOTAL_INSTANCES; i++) {
+        if (active) {
+          const color = textPink.clone();
+          if (i % 11 === 0) color.lerp(cPureWhite, 0.45);
+          instancedRose.setColorAt(i, color);
+        } else {
+          instancedRose.setColorAt(i, particles[i].color);
+        }
+      }
+      instancedRose.instanceColor.needsUpdate = true;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const rawElapsed = clock.getElapsedTime() + timeOffset;
+      const t = ((rawElapsed % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
+
+      updateHudStage(t);
+
+      const assembleProgress = smoothstep(0.0, 4.8, t);
+      const dissolveProgress = smoothstep(TEXT_SEQUENCE_END, LOOP_DURATION - 0.3, t);
+      const scatter = (1.0 - assembleProgress) + dissolveProgress;
+
+      const bloom = smoothstep(4.2, 9.2, t) * (1.0 - smoothstep(TEXT_SEQUENCE_END, LOOP_DURATION, t) * 0.4);
+      const macroFactor = smoothstep(9.5, 11.8, t) * (1.0 - smoothstep(15.8, 18.0, t));
+      const textProgress = smoothstep(TEXT_SEQUENCE_START, TEXT_SEQUENCE_START + 0.9, t);
+      const sequenceElapsed = Math.max(0, t - TEXT_SEQUENCE_START);
+      const messageIndex = Math.min(
+        ENDING_MESSAGES.length - 1,
+        Math.floor(sequenceElapsed / TEXT_HOLD_DURATION)
+      );
+      const messageLocalTime = sequenceElapsed - messageIndex * TEXT_HOLD_DURATION;
+      const messageTransition = smoothstep(0, 0.75, messageLocalTime);
+      setTextLook(textProgress > 0.02);
+
+      updateFireworks(rawElapsed, macroFactor, textProgress > 0.02);
+      renderGlitchStreaks(Math.min(1, scatter * 1.15));
+
+      const eps = 0.015;
+      for (let i = 0; i < TOTAL_INSTANCES; i++) {
+        const p = particles[i];
+
+        const localScatter = THREE.MathUtils.clamp(
+          (scatter - p.revealOrder * 0.25) / 0.75,
+          0,
+          1
+        );
+        const easedScatter = localScatter * localScatter;
+
+        if (p.type === 'petal') {
+          pCenter.copy(evalPetalPoint(p.u, p.v, p.layerT, p.petalIndex, bloom));
+          pRight.copy(evalPetalPoint(Math.min(1, p.u + eps), p.v, p.layerT, p.petalIndex, bloom));
+          pUp.copy(evalPetalPoint(p.u, Math.min(1, p.v + eps), p.layerT, p.petalIndex, bloom));
+
+          vTangent.subVectors(pRight, pCenter).normalize();
+          vBitangent.subVectors(pUp, pCenter).normalize();
+          vNormal.crossVectors(vTangent, vBitangent).normalize();
+          vBitangent.crossVectors(vNormal, vTangent).normalize();
+        } else {
+          pCenter.copy(p.staticPos);
+          vTangent.copy(p.staticTangent);
+          vNormal.copy(p.staticNormal);
+          vBitangent.crossVectors(vNormal, vTangent).normalize();
+        }
+
+        if (t >= TEXT_SEQUENCE_START) {
+          if (messageIndex === 0) {
+            pCenter.lerp(birthdayTextTargets[messageIndex][i], messageTransition);
+          } else {
+            pCenter.copy(birthdayTextTargets[messageIndex - 1][i]).lerp(
+              birthdayTextTargets[messageIndex][i],
+              messageTransition
+            );
+          }
+        }
+
+        if (easedScatter > 0.0001) {
+          const scanGlitch = Math.sin(pCenter.y * 18.0 + t * 35.0) * 1.4 * easedScatter;
+          pCenter.x += p.glitchOffset.x * easedScatter + scanGlitch;
+          pCenter.y += p.glitchOffset.y * easedScatter;
+          pCenter.z += p.glitchOffset.z * easedScatter;
+        }
+
+        rotMatrix.makeBasis(vTangent, vBitangent, vNormal);
+        dummy.position.copy(pCenter);
+        dummy.quaternion.setFromRotationMatrix(rotMatrix);
+        if (textProgress > 0) {
+          dummy.quaternion.slerp(textQuaternion, textProgress);
+        }
+
+        const roseScale = p.scale * (1.0 - easedScatter * 0.45);
+        const s = THREE.MathUtils.lerp(roseScale, 0.0135, textProgress);
+        dummy.scale.set(s, THREE.MathUtils.lerp(s, s * 4.16, textProgress), s);
+        dummy.updateMatrix();
+
+        instancedRose.setMatrixAt(i, dummy.matrix);
+      }
+      instancedRose.instanceMatrix.needsUpdate = true;
+
+      roseGroup.rotation.y = THREE.MathUtils.lerp(t * 0.26, 0, textProgress);
+      roseGroup.position.y = THREE.MathUtils.lerp(Math.sin(t * 1.1) * 0.06 + 0.45, 0, textProgress);
+
+      const nowSec = performance.now() * 0.001;
+      if (!userInteracting && (nowSec - lastInteractionTime > 2.5)) {
+        const camX = THREE.MathUtils.lerp(
+          THREE.MathUtils.lerp(0.0, 0.35 * Math.sin(t * 0.8), macroFactor),
+          0,
+          textProgress
+        );
+        const camY = THREE.MathUtils.lerp(
+          THREE.MathUtils.lerp(1.55 + bloom * 0.45, 1.15, macroFactor),
+          0.2,
+          textProgress
+        );
+        const camZ = THREE.MathUtils.lerp(
+          THREE.MathUtils.lerp(8.8 - bloom * 0.9, 1.55, macroFactor),
+          9.5,
+          textProgress
+        );
+
+        const targetY = THREE.MathUtils.lerp(
+          THREE.MathUtils.lerp(-0.45 + bloom * 0.45, 0.72, macroFactor),
+          0,
+          textProgress
+        );
+
+        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.06);
+        controls.target.lerp(new THREE.Vector3(0, targetY, 0), 0.06);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      resizeGlitch();
+    });
+
+    animate();
+  </script>
+</body>
+</html>
