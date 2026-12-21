@@ -6,20 +6,19 @@
   <title>Dolly — 23 December 2026 | Luxury Birthday Experience</title>
   <script>
     (() => {
-      const allowedPages = ['countdown', 'celebration', 'wishes', 'compliments', 'letter'];
+      const allowedPages = ['countdown', 'celebration', 'portrait', 'wishes', 'compliments', 'letter'];
       const unlockAt = Date.parse('2026-12-23T00:00:00');
       const isLocked = Date.now() < unlockAt;
-      const isStagePreview = new URLSearchParams(location.search).get('previewStages') === '1';
       const requestedPage = new URLSearchParams(location.search).get('page');
       let activePage = allowedPages.includes(requestedPage) ? requestedPage : 'countdown';
-      if (isLocked && activePage !== 'countdown' && !isStagePreview) activePage = 'countdown';
+      if (isLocked) activePage = 'countdown';
       if (requestedPage && requestedPage !== activePage) {
-        history.replaceState(null, '', '?page=' + activePage);
+        try { history.replaceState(null, '', '?page=' + activePage); } catch (_) {}
       }
       document.documentElement.dataset.page = activePage;
       document.documentElement.dataset.unlocked = String(!isLocked);
       document.documentElement.dataset.unlockAt = String(unlockAt);
-      document.documentElement.dataset.stagePreview = String(isStagePreview);
+      document.documentElement.dataset.stagePreview = 'false';
     })();
   </script>
   <meta name="description" content="A luxury editorial 3D birthday countdown, wishes chapter showcase, 100 compliments wheel, and letter crafted for Dolly." />
@@ -135,14 +134,44 @@
       overflow-x: auto;
       scrollbar-width: none;
     }
-    html[data-stage-preview="true"] .stage-preview-nav {
-      display: flex;
+    .stage-preview-nav {
+      display: none !important;
     }
-    html[data-page="countdown"] .stage-preview-nav {
-      display: flex;
+    .next-stage-wait-line {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 118;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(8, 12, 24, 0.56);
+      border: 1px solid rgba(255, 224, 168, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255, 246, 228, 0.92);
+      font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    html[data-page="countdown"] .next-stage-wait-line {
+      display: inline-flex;
+    }
+    html[data-countdown-theme="ivory-gold"] .next-stage-wait-line,
+    html[data-countdown-theme="pure-white"] .next-stage-wait-line {
+      background: rgba(255, 252, 246, 0.78);
+      border-color: rgba(140, 102, 42, 0.26);
+      color: #2b1d12;
     }
     html[data-page="countdown"] .countdown-extras {
-      top: 64px;
+      top: 52px;
     }
     .stage-preview-link {
       flex: 0 0 auto;
@@ -1254,10 +1283,7 @@
       border: 0;
     }
     .celebration-next {
-      position: fixed;
-      right: clamp(16px, 4vw, 52px);
-      bottom: 24px;
-      z-index: 61;
+      display: none !important;
     }
     html[data-page="celebration"] #celebration { display: block; }
     html[data-page="celebration"] #countdown,
@@ -1382,25 +1408,7 @@
       .comp-title { font-size: 10px; letter-spacing: 0.18em; }
       .comp-phrase { font-size: 12.5px; min-height: 2.5em; }
       .comp-phrase.final { font-size: 13.5px; }
-      .lux-btn { padding: 9px 14px; font-size: 11.5px; min-height: 40px; }
-      .stage-preview-nav {
-        max-width: calc(100vw - 20px);
-        overflow-x: auto;
-        scrollbar-width: none;
-        gap: 6px;
-        padding: 6px 8px;
-      }
-      .stage-preview-nav::-webkit-scrollbar { display: none; }
-      .stage-preview-link { white-space: nowrap; font-size: 11px; padding: 6px 10px; }
-      .celebration-next {
-        bottom: max(16px, env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-      }
-      .letter-card { padding: 24px 18px; border-radius: 20px; }
-      .wishes-section { padding: 84px 14px 40px; }
-      .letter-section { padding: 84px 14px 40px; }
+      .lux-btn { padding: 7px 12px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .hero-bg-grad, .film-grain, .cd-digit, .wish-char, .start-cta-wrap {
@@ -2239,6 +2247,2352 @@
         animation: none;
       }
     }
+  
+    /* ==========================================================================
+       FRAMELESS EDITORIAL COUNTDOWN + MOONLIT VELVET ROMANTIC BACKGROUND
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      min-height: 100dvh;
+      background: #06030a;
+      padding: clamp(96px, 12vh, 130px) clamp(16px, 5vw, 48px) clamp(28px, 5vh, 46px);
+      justify-content: space-between;
+    }
+
+    /* Hide legacy bg layers on countdown so our living moonlit sky shines cleanly */
+    html[data-page="countdown"] .hero-bg-grad,
+    html[data-page="countdown"] .portrait-stage {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .romantic-sky-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    html:not([data-page="countdown"]) .romantic-sky-wrap {
+      display: none;
+    }
+    .romantic-silk-bg {
+      position: absolute;
+      inset: -12%;
+      background:
+        radial-gradient(ellipse 68% 52% at 50% 24%, rgba(168, 56, 102, 0.32), transparent 65%),
+        radial-gradient(ellipse 58% 48% at 18% 82%, rgba(92, 26, 78, 0.42), transparent 62%),
+        radial-gradient(ellipse 56% 48% at 84% 76%, rgba(188, 114, 96, 0.22), transparent 60%),
+        linear-gradient(165deg, #06030c 0%, #12061c 46%, #1f0a1d 78%, #09040e 100%);
+      animation: silkBreathe 16s ease-in-out infinite alternate;
+    }
+    @keyframes silkBreathe {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.06) translate3d(-1.5%, 1.2%, 0); }
+    }
+
+    /* Soft Moonlit Rose-Gold Halo behind the center */
+    .romantic-moon-halo {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(82vw, 440px);
+      height: min(82vw, 440px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(255, 224, 206, 0.16) 0%, rgba(232, 134, 168, 0.11) 34%, rgba(140, 48, 96, 0.05) 58%, transparent 74%);
+      filter: blur(26px);
+      animation: haloPulse 7s ease-in-out infinite alternate;
+    }
+    @keyframes haloPulse {
+      0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.78; }
+      100% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    }
+
+    #romanticSkyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .romantic-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(4, 2, 8, 0.76) 100%);
+    }
+
+    /* Subtle Theme Support on the new Romantic Sky */
+    html[data-page="countdown"][data-countdown-theme="rose"] .romantic-silk-bg {
+      background:
+        radial-gradient(ellipse 70% 54% at 50% 24%, rgba(214, 72, 122, 0.38), transparent 65%),
+        radial-gradient(ellipse 56% 48% at 20% 80%, rgba(132, 28, 76, 0.45), transparent 62%),
+        radial-gradient(ellipse 56% 48% at 84% 74%, rgba(244, 152, 174, 0.24), transparent 60%),
+        linear-gradient(165deg, #09030b 0%, #1c0719 50%, #2a0c20 82%, #0a030c 100%);
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .romantic-silk-bg {
+      background:
+        radial-gradient(ellipse 70% 54% at 50% 24%, rgba(62, 168, 162, 0.28), transparent 65%),
+        radial-gradient(ellipse 58% 48% at 18% 82%, rgba(44, 58, 128, 0.42), transparent 62%),
+        radial-gradient(ellipse 56% 48% at 84% 74%, rgba(188, 118, 164, 0.22), transparent 60%),
+        linear-gradient(165deg, #040712 0%, #091426 50%, #131129 82%, #05060e 100%);
+    }
+
+    /* Whisper-soft Ghost Wordmark */
+    html[data-page="countdown"] .ghost-word {
+      top: 48%;
+      font-size: clamp(7.5rem, 26vw, 24rem);
+      letter-spacing: 0.12em;
+      background: linear-gradient(180deg, rgba(255, 236, 224, 0.08) 0%, rgba(244, 166, 194, 0.04) 65%, transparent 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Top Poetic Typography */
+    html[data-page="countdown"] .hero-top-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: clamp(24px, 6vh, 56px);
+      z-index: 6;
+    }
+    .romantic-eyebrow {
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(249, 214, 196, 0.72);
+      margin-bottom: 4px;
+    }
+    html[data-page="countdown"] .hero-italic-head {
+      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(2.5rem, 7vw, 4.8rem);
+      line-height: 1.04;
+      letter-spacing: 0.015em;
+      color: #fff6f0;
+      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.55);
+    }
+    .headline-accent {
+      background: linear-gradient(115deg, #fff7ee 0%, #f8bfd2 52%, #f4ca8e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .romantic-subtitle {
+      max-width: 420px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.06rem, 2.5vw, 1.32rem);
+      line-height: 1.48;
+      color: rgba(252, 228, 222, 0.78);
+      letter-spacing: 0.01em;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      min-height: 1.5em;
+    }
+    .romantic-subtitle.fading {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* ==========================================================================
+       FRAMELESS SCULPTURAL COUNTDOWN (ZERO BOXES, PURE LUXURY TYPOGRAPHY)
+       ========================================================================== */
+    html[data-page="countdown"] .hero-bottom-panel {
+      width: min(760px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: clamp(12px, 3vh, 28px);
+      z-index: 6;
+    }
+    html[data-page="countdown"] .hero-bottom-panel::before {
+      display: none;
+    }
+    html[data-page="countdown"] .countdown-grid.frameless-timer {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: clamp(8px, 2.6vw, 28px);
+      width: 100%;
+    }
+    /* Completely strip box styling from .glass-card on countdown page */
+    html[data-page="countdown"] .frameless-timer .glass-card {
+      background: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      min-width: clamp(54px, 15vw, 118px);
+      transform: none !important;
+    }
+    html[data-page="countdown"] .frameless-timer .glass-card::before,
+    html[data-page="countdown"] .frameless-timer .glass-card::after {
+      display: none !important;
+    }
+    html[data-page="countdown"] .frameless-timer .cd-digit-box {
+      height: auto;
+      overflow: visible;
+    }
+    html[data-page="countdown"] .frameless-timer .cd-digit {
+      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(3.1rem, 11.5vw, 6.2rem);
+      line-height: 0.94;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 12%, #fce2da 62%, #e8b589 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(246, 172, 198, 0.24));
+    }
+    html[data-page="countdown"] .frameless-timer .cd-unit-secs .cd-digit {
+      background: linear-gradient(180deg, #fff9f5 10%, #ffc2d4 58%, #ff8fb3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 4px 24px rgba(255, 143, 179, 0.34));
+    }
+    html[data-page="countdown"] .frameless-timer .cd-label {
+      margin-top: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(8.5px, 2.2vw, 10.5px);
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(248, 218, 210, 0.62);
+    }
+    .cd-sep {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      font-size: clamp(2.1rem, 7vw, 4.2rem);
+      line-height: 1;
+      color: rgba(248, 194, 210, 0.36);
+      transform: translateY(-0.22em);
+      user-select: none;
+      animation: sepPulse 2s ease-in-out infinite;
+    }
+    @keyframes sepPulse {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.72; }
+    }
+    html[data-page="countdown"] .hero-countdown.last-day .cd-sep:first-of-type {
+      display: none;
+    }
+
+    /* Delicate Rose-Gold Hairline Divider below Timer */
+    .romantic-hairline {
+      width: min(260px, 62vw);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(248, 194, 210, 0.45), rgba(255, 218, 158, 0.55), rgba(248, 194, 210, 0.45), transparent);
+      position: relative;
+    }
+    .romantic-hairline span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: #ffd7b5;
+      box-shadow: 0 0 12px rgba(255, 196, 214, 0.85);
+    }
+
+    /* Minimal, Box-Free Lock Caption */
+    html[data-page="countdown"] .journey-lock {
+      background: none;
+      border: none;
+      padding: 0;
+      color: rgba(246, 218, 210, 0.56);
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+    }
+
+    /* Clean Minimal Controls Bar */
+    html[data-page="countdown"] .countdown-extras {
+      background: rgba(14, 6, 20, 0.42);
+      border: 1px solid rgba(255, 214, 202, 0.14);
+      border-radius: 999px;
+      padding: 4px 8px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      gap: 7px;
+    }
+
+    /* Mobile-First Polish (<= 640px) */
+    @media (max-width: 640px) {
+      html[data-page="countdown"] .nav { display: none; }
+      html[data-page="countdown"] .stage-preview-nav {
+        top: 10px;
+        max-width: calc(100vw - 20px);
+        padding: 4px 6px;
+        background: rgba(10, 5, 16, 0.68);
+        border: 1px solid rgba(255, 214, 202, 0.15);
+      }
+      html[data-page="countdown"] .countdown-extras {
+        top: 54px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 20px);
+        justify-content: center;
+        flex-wrap: nowrap;
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      html[data-page="countdown"] .theme-picker-label,
+      html[data-page="countdown"] .music-status {
+        display: none;
+      }
+      html[data-page="countdown"] .game-launch {
+        padding: 5px 10px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+      html[data-page="countdown"] .hero-countdown {
+        padding: 112px 14px 32px;
+      }
+      html[data-page="countdown"] .hero-top-copy {
+        margin-top: 28px;
+        gap: 10px;
+      }
+      html[data-page="countdown"] .romantic-eyebrow {
+        font-size: 9.5px;
+        letter-spacing: 0.28em;
+      }
+      html[data-page="countdown"] .hero-italic-head {
+        font-size: clamp(2.55rem, 11.5vw, 3.4rem);
+      }
+      html[data-page="countdown"] .romantic-subtitle {
+        font-size: 1.02rem;
+        max-width: 300px;
+      }
+      html[data-page="countdown"] .countdown-grid.frameless-timer {
+        gap: 4px;
+      }
+      html[data-page="countdown"] .frameless-timer .glass-card {
+        min-width: 60px;
+      }
+      html[data-page="countdown"] .frameless-timer .cd-digit {
+        font-size: clamp(2.85rem, 12.2vw, 3.8rem);
+      }
+      html[data-page="countdown"] .cd-sep {
+        font-size: clamp(1.8rem, 7vw, 2.5rem);
+      }
+      html[data-page="countdown"] .frameless-timer .cd-label {
+        margin-top: 8px;
+        font-size: 8.5px;
+        letter-spacing: 0.22em;
+      }
+      html[data-page="countdown"] .hero-bottom-panel {
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+      html[data-page="countdown"] .journey-lock {
+        font-size: 9px;
+        letter-spacing: 0.22em;
+      }
+    }
+  
+    /* ==========================================================================
+       SPOTIFY-STYLE ROMANTIC MINI PLAYER (BELOW COUNTDOWN)
+       ========================================================================== */
+    .sp-player {
+      width: min(344px, 100%);
+      padding: 12px 14px 11px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(26, 12, 34, 0.72) 0%, rgba(11, 6, 18, 0.82) 100%);
+      border: 1px solid rgba(255, 214, 202, 0.16);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 232, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .sp-player.is-playing {
+      border-color: rgba(248, 174, 198, 0.38);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52), 0 0 26px rgba(244, 146, 180, 0.14);
+    }
+    .sp-top-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .sp-art {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 216, 178, 0.55), transparent 55%),
+        linear-gradient(135deg, #4b1538 0%, #1b0b26 55%, #8a3058 100%);
+      border: 1px solid rgba(255, 216, 202, 0.22);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .sp-vinyl {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #180c1c 0px, #180c1c 2px, #2b142c 3px, #180c1c 4px);
+      border: 1px solid rgba(255, 210, 224, 0.25);
+      display: grid;
+      place-items: center;
+      animation: spSpin 6s linear infinite;
+      animation-play-state: paused;
+    }
+    .sp-player.is-playing .sp-vinyl {
+      animation-play-state: running;
+    }
+    @keyframes spSpin {
+      to { transform: rotate(360deg); }
+    }
+    .sp-vinyl-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd8b5, #f48fb1);
+      box-shadow: 0 0 8px rgba(255, 180, 205, 0.7);
+    }
+    .sp-eq {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .sp-player.is-playing .sp-eq {
+      opacity: 1;
+    }
+    .sp-eq span {
+      width: 2px;
+      height: 4px;
+      border-radius: 2px;
+      background: #ffadc6;
+      animation: spEq 0.75s ease-in-out infinite alternate;
+    }
+    .sp-eq span:nth-child(2) { animation-delay: 0.2s; height: 9px; }
+    .sp-eq span:nth-child(3) { animation-delay: 0.4s; height: 6px; }
+    @keyframes spEq {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1); }
+    }
+    .sp-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+    .sp-title {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff6f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.01em;
+    }
+    .sp-artist {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      color: rgba(248, 214, 210, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .sp-like {
+      background: none;
+      border: none;
+      color: rgba(255, 214, 224, 0.55);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .sp-like[aria-pressed="true"] {
+      color: #ff7fa8;
+      transform: scale(1.15);
+      text-shadow: 0 0 12px rgba(255, 127, 168, 0.65);
+    }
+    .sp-play-btn {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #fff5ee 0%, #f9c6d8 100%);
+      color: #16081d;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(248, 170, 196, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+    .sp-play-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 22px rgba(248, 170, 196, 0.45);
+    }
+    .sp-play-btn:active {
+      transform: scale(0.95);
+    }
+    .sp-play-btn .sp-icon-pause { display: none; }
+    .sp-play-btn[aria-pressed="true"] .sp-icon-play { display: none; }
+    .sp-play-btn[aria-pressed="true"] .sp-icon-pause { display: block; }
+    .sp-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sp-time {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(246, 214, 210, 0.54);
+      min-width: 26px;
+    }
+    .sp-time:last-child { text-align: right; }
+    .sp-bar-track {
+      flex: 1 1 auto;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 228, 224, 0.14);
+      overflow: hidden;
+    }
+    .sp-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f8b4cc, #ffd9a0);
+      transition: width 0.4s linear;
+    }
+  
+    /* ==========================================================================
+       LOWER COUNTDOWN POSITION + ULTRA-COMPACT TRANSPARENT SPOTIFY BAR
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      justify-content: flex-start;
+      padding: clamp(104px, 13vh, 132px) clamp(16px, 5vw, 48px) clamp(18px, 3vh, 28px);
+    }
+    html[data-page="countdown"] .hero-top-copy {
+      margin-top: clamp(22px, 5vh, 48px);
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      margin-top: auto;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    /* Ultra-Compact Transparent Spotify Pill at the Bottom */
+    .sp-mini {
+      width: min(296px, 92vw);
+      margin-top: 6px;
+      padding: 7px 10px 7px 8px;
+      border-radius: 999px;
+      background: rgba(255, 245, 248, 0.045);
+      border: 1px solid rgba(255, 224, 218, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .sp-mini.is-playing {
+      background: rgba(255, 224, 236, 0.075);
+      border-color: rgba(248, 178, 202, 0.32);
+    }
+    .sp-mini-art {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(164, 54, 98, 0.7), rgba(32, 12, 42, 0.8));
+      border: 1px solid rgba(255, 218, 210, 0.22);
+      display: grid;
+      place-items: center;
+    }
+    .sp-mini-vinyl {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #170a1c 0px, #170a1c 2px, #2f1430 3px, #170a1c 4px);
+      display: grid;
+      place-items: center;
+      animation: spSpin 6s linear infinite;
+      animation-play-state: paused;
+    }
+    .sp-mini.is-playing .sp-mini-vinyl {
+      animation-play-state: running;
+    }
+    .sp-mini-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd8b5, #ff9ebb);
+    }
+    .sp-mini-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sp-mini-title {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 244, 240, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-mini-time {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(248, 214, 210, 0.52);
+      flex: 0 0 auto;
+    }
+    .sp-mini-track {
+      width: 100%;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 230, 224, 0.14);
+      overflow: hidden;
+    }
+    .sp-mini-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f8b4cc, #ffd9a0);
+      transition: width 0.4s linear;
+    }
+    .sp-mini-like {
+      background: none;
+      border: none;
+      color: rgba(255, 214, 224, 0.5);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 3px;
+      line-height: 1;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .sp-mini-like[aria-pressed="true"] {
+      color: #ff85ae;
+      transform: scale(1.15);
+    }
+    .sp-mini-play {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 226, 0.28);
+      background: rgba(255, 236, 232, 0.14);
+      color: #fff6f2;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.25s ease;
+    }
+    .sp-mini-play:hover {
+      background: rgba(248, 178, 202, 0.28);
+      transform: scale(1.06);
+    }
+    .sp-mini-play .sp-icon-pause { display: none; }
+    .sp-mini-play[aria-pressed="true"] .sp-icon-play { display: none; }
+    .sp-mini-play[aria-pressed="true"] .sp-icon-pause { display: block; }
+
+    @media (max-width: 640px) {
+      html[data-page="countdown"] .hero-countdown {
+        padding: 104px 14px 18px;
+      }
+      html[data-page="countdown"] .hero-top-copy {
+        margin-top: 20px;
+      }
+      html[data-page="countdown"] .hero-bottom-panel {
+        gap: 13px;
+        margin-bottom: 2px;
+      }
+    }
+
+    /* ==========================================================================
+       NEW PLAYABLE ARCADE MODAL (2048, MOONLIGHT FLY, ROSE STACK)
+       ========================================================================== */
+    .arc-overlay[hidden] { display: none !important; }
+    .arc-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(6, 3, 12, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .arc-modal {
+      width: min(370px, 100%);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 18px 16px 20px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(28, 12, 36, 0.94) 0%, rgba(11, 6, 20, 0.96) 100%);
+      border: 1px solid rgba(255, 214, 202, 0.22);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+      color: #fff6f0;
+    }
+    .arc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .arc-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-style: italic;
+      font-weight: 500;
+      color: #fff4ec;
+    }
+    .arc-back, .arc-close, .arc-btn {
+      background: rgba(255, 232, 224, 0.08);
+      border: 1px solid rgba(255, 214, 202, 0.22);
+      color: #fff2ea;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 11.5px;
+      padding: 6px 12px;
+      transition: background 0.2s ease;
+    }
+    .arc-close {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+    .arc-back:hover, .arc-close:hover, .arc-btn:hover {
+      background: rgba(248, 174, 198, 0.22);
+    }
+    .arc-sub {
+      font-size: 12px;
+      color: rgba(248, 216, 210, 0.68);
+      margin-bottom: 14px;
+    }
+    .arc-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .arc-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(255, 240, 236, 0.045);
+      border: 1px solid rgba(255, 214, 202, 0.16);
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .arc-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(248, 174, 198, 0.45);
+      background: rgba(248, 174, 198, 0.1);
+    }
+    .arc-card-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(248, 162, 192, 0.24), rgba(255, 214, 156, 0.16));
+      border: 1px solid rgba(255, 214, 202, 0.26);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: #ffe2d2;
+    }
+    .arc-card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .arc-card-body strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff6f0;
+    }
+    .arc-card-body small {
+      font-size: 11px;
+      color: rgba(248, 216, 210, 0.65);
+    }
+    .arc-arrow {
+      color: rgba(255, 214, 202, 0.65);
+      font-size: 15px;
+    }
+    .arc-stage[hidden] { display: none !important; }
+    .arc-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .arc-hud {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .arc-stat {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 240, 236, 0.05);
+      border: 1px solid rgba(255, 214, 202, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .arc-stat span {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(248, 216, 210, 0.58);
+    }
+    .arc-stat strong {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      line-height: 1.1;
+      color: #ffdcb8;
+    }
+    .arc-hint {
+      font-size: 11px;
+      color: rgba(248, 216, 210, 0.65);
+      text-align: center;
+    }
+    .arc-canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 320 / 400;
+      border-radius: 16px;
+      background: #090412;
+      border: 1px solid rgba(255, 214, 202, 0.2);
+      touch-action: none;
+      display: block;
+    }
+
+    /* Midnight 2048 Grid */
+    .g2048-board {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(12, 6, 22, 0.85);
+      border: 1px solid rgba(255, 214, 202, 0.2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      touch-action: none;
+      user-select: none;
+    }
+    .g2048-cell {
+      border-radius: 11px;
+      background: rgba(255, 236, 232, 0.05);
+      display: grid;
+      place-items: center;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: #fff6f0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .g2048-cell[data-v="2"]    { background: rgba(248, 198, 212, 0.18); color: #fff0f4; }
+    .g2048-cell[data-v="4"]    { background: rgba(248, 172, 198, 0.28); color: #fff5f8; }
+    .g2048-cell[data-v="8"]    { background: linear-gradient(135deg, #c95d84, #9c3d68); color: #fff; }
+    .g2048-cell[data-v="16"]   { background: linear-gradient(135deg, #df6f8f, #b5456d); color: #fff; }
+    .g2048-cell[data-v="32"]   { background: linear-gradient(135deg, #e8897c, #c7575a); color: #fff; }
+    .g2048-cell[data-v="64"]   { background: linear-gradient(135deg, #f2a97e, #d4724e); color: #fff; }
+    .g2048-cell[data-v="128"]  { background: linear-gradient(135deg, #f5c682, #d4964c); color: #1d0c18; font-size: 1.15rem; box-shadow: 0 0 14px rgba(245, 198, 130, 0.35); }
+    .g2048-cell[data-v="256"]  { background: linear-gradient(135deg, #ffd894, #e3a756); color: #1d0c18; font-size: 1.15rem; box-shadow: 0 0 18px rgba(255, 216, 148, 0.45); }
+    .g2048-cell[data-v="512"]  { background: linear-gradient(135deg, #ffe2a8, #f2b463); color: #1d0c18; font-size: 1.15rem; }
+    .g2048-cell[data-v="1024"],
+    .g2048-cell[data-v="2048"] { background: linear-gradient(135deg, #fff3cf, #ff9ebb); color: #1a0714; font-size: 1rem; box-shadow: 0 0 22px rgba(255, 180, 208, 0.6); }
+  
+    /* ==========================================================================
+       ULTRA-CLEAN COUNTDOWN POLISH + TRANSPARENT BOLLYWOOD SPOTIFY WIDGET
+       ========================================================================== */
+    /* Remove visual clutter on countdown page */
+    html[data-page="countdown"] .ghost-word,
+    html[data-page="countdown"] .journey-lock,
+    html[data-page="countdown"] .romantic-hairline {
+      display: none !important;
+    }
+
+    /* Ultra-minimal, barely-there top controls */
+    html[data-page="countdown"] .countdown-extras {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 2px 4px !important;
+      gap: 10px !important;
+    }
+    html[data-page="countdown"] .theme-picker {
+      gap: 7px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 240, 236, 0.04);
+      border: 1px solid rgba(255, 224, 218, 0.1);
+    }
+    html[data-page="countdown"] .game-launch {
+      background: rgba(255, 240, 236, 0.05) !important;
+      border: 1px solid rgba(255, 224, 218, 0.14) !important;
+      color: rgba(255, 236, 230, 0.82) !important;
+      padding: 5px 11px !important;
+      font-size: 10px !important;
+      letter-spacing: 0.14em !important;
+    }
+
+    /* Generous airy vertical balance */
+    html[data-page="countdown"] .hero-countdown {
+      padding: clamp(98px, 12vh, 126px) clamp(16px, 5vw, 48px) clamp(16px, 2.8vh, 26px);
+    }
+    html[data-page="countdown"] .hero-top-copy {
+      margin-top: clamp(24px, 6vh, 52px);
+      gap: 8px;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      margin-top: auto;
+      gap: 18px;
+      margin-bottom: 2px;
+    }
+
+    /* Compact Transparent Bollywood Spotify Player */
+    .bw-spotify-wrap {
+      width: min(340px, 94vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .bw-song-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bw-pill {
+      background: rgba(255, 240, 236, 0.04);
+      border: 1px solid rgba(255, 220, 214, 0.12);
+      color: rgba(248, 218, 214, 0.62);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bw-pill:hover {
+      color: #fff4ee;
+      border-color: rgba(248, 178, 202, 0.35);
+    }
+    .bw-pill.active {
+      background: rgba(248, 174, 198, 0.16);
+      border-color: rgba(248, 178, 202, 0.42);
+      color: #fff6f2;
+    }
+    .bw-embed-shell {
+      width: 100%;
+      height: 80px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(16, 8, 24, 0.36);
+      border: 1px solid rgba(255, 220, 214, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0.88;
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+    .bw-embed-shell:hover,
+    .bw-embed-shell:focus-within {
+      opacity: 1;
+      border-color: rgba(248, 178, 202, 0.36);
+    }
+    .bw-embed-shell iframe {
+      display: block;
+      width: 100%;
+      height: 80px;
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      html[data-page="countdown"] .hero-top-copy {
+        margin-top: 22px;
+      }
+      html[data-page="countdown"] .hero-bottom-panel {
+        gap: 16px;
+      }
+      .bw-spotify-wrap {
+        width: min(326px, 94vw);
+      }
+    }
+  
+    /* ==========================================================================
+       BOTTOM-ANCHORED TRANSPARENT IN-PAGE BOLLYWOOD PLAYER (ZERO REDIRECTS)
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      width: 100%;
+      max-width: 760px;
+      margin-top: auto;
+      margin-bottom: 0 !important;
+      gap: 22px;
+    }
+    .bm-dock {
+      position: relative;
+      width: min(350px, 94vw);
+      margin: 4px auto 0;
+      z-index: 20;
+    }
+    .bm-bar {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px 9px 8px;
+      border-radius: 16px;
+      background: rgba(255, 244, 248, 0.05);
+      border: 1px solid rgba(255, 224, 218, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .bm-bar.is-playing {
+      background: rgba(255, 228, 238, 0.08);
+      border-color: rgba(248, 178, 202, 0.34);
+    }
+    .bm-track-trigger {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bm-cover {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(164, 54, 98, 0.72), rgba(28, 10, 38, 0.85));
+      border: 1px solid rgba(255, 224, 218, 0.2);
+      background-size: cover;
+      background-position: center;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .bm-cover-fallback {
+      font-size: 14px;
+      color: #ffd9c4;
+    }
+    .bm-cover.has-art .bm-cover-fallback {
+      display: none;
+    }
+    .bm-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .bm-title {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 246, 242, 0.94);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bm-artist {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      color: rgba(248, 216, 212, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .bm-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .bm-ctrl {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255, 232, 226, 0.72);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .bm-ctrl:hover {
+      color: #ffffff;
+      background: rgba(255, 232, 226, 0.08);
+    }
+    .bm-play {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 226, 0.28);
+      background: rgba(255, 236, 232, 0.14);
+      color: #fff6f2;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .bm-play:hover {
+      transform: scale(1.06);
+      background: rgba(248, 178, 202, 0.28);
+    }
+    .bm-play .bm-ic-pause { display: none; }
+    .bm-play[aria-pressed="true"] .bm-ic-play { display: none; }
+    .bm-play[aria-pressed="true"] .bm-ic-pause { display: block; }
+    .bm-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 230, 224, 0.1);
+    }
+    .bm-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #f8b4cc, #ffd9a0);
+      transition: width 0.25s linear;
+    }
+
+    /* Sleek Transparent Slide-Up Song Drawer */
+    .bm-drawer[hidden] { display: none !important; }
+    .bm-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      max-height: 250px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: rgba(16, 7, 24, 0.88);
+      border: 1px solid rgba(255, 220, 214, 0.18);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .bm-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255, 224, 218, 0.1);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(248, 218, 212, 0.72);
+    }
+    .bm-drawer-close {
+      background: none;
+      border: none;
+      color: rgba(255, 232, 226, 0.75);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+    .bm-list {
+      overflow-y: auto;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bm-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 240, 236, 0.82);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .bm-item:hover {
+      background: rgba(255, 232, 226, 0.07);
+    }
+    .bm-item.active {
+      background: rgba(248, 174, 198, 0.16);
+      color: #fff8f4;
+    }
+    .bm-item-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .bm-item-main strong {
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bm-item-main small {
+      font-size: 9.5px;
+      color: rgba(248, 216, 212, 0.56);
+    }
+    .bm-item-tag {
+      font-size: 10px;
+      color: #ffadc6;
+      flex: 0 0 auto;
+    }
+  
+    /* ==========================================================================
+       FLUSH BOTTOM-FIXED TRANSPARENT PLAYER + LOWER COUNTDOWN POSITION
+       ========================================================================== */
+    .bm-yt-hidden {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      pointer-events: none;
+      left: -9999px;
+      bottom: 0;
+      overflow: hidden;
+    }
+    html:not([data-page="countdown"]) .bm-dock {
+      display: none !important;
+    }
+    html[data-page="countdown"] .bm-dock {
+      position: fixed !important;
+      left: 50%;
+      bottom: max(6px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(354px, calc(100vw - 16px));
+      margin: 0 !important;
+      z-index: 80;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      padding-bottom: 64px !important;
+      gap: 10px !important;
+    }
+    .bm-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bm-time {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(248, 218, 212, 0.54);
+      flex: 0 0 auto;
+    }
+  
+    /* ==========================================================================
+       TRUE VIEWPORT-BOTTOM PINNING (SONG BAR AT VERY BOTTOM + COUNTDOWN ABOVE)
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      perspective: none !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+    }
+    html[data-page="countdown"] .bm-dock {
+      position: fixed !important;
+      left: 50% !important;
+      bottom: max(12px, env(safe-area-inset-bottom)) !important;
+      transform: translateX(-50%) !important;
+      width: min(356px, calc(100vw - 18px)) !important;
+      z-index: 95 !important;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      position: fixed !important;
+      left: 50% !important;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px) !important;
+      transform: translateX(-50%) !important;
+      width: min(720px, calc(100vw - 20px)) !important;
+      padding-bottom: 0 !important;
+      margin: 0 !important;
+      z-index: 40 !important;
+      gap: 10px !important;
+    }
+    .bm-drawer {
+      max-height: 290px !important;
+    }
+    .bm-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .bm-filter, .bm-shuffle {
+      background: rgba(255, 240, 236, 0.06);
+      border: 1px solid rgba(255, 224, 218, 0.14);
+      color: rgba(248, 218, 212, 0.68);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bm-filter.active, .bm-shuffle[aria-pressed="true"] {
+      background: rgba(248, 174, 198, 0.22);
+      border-color: rgba(248, 178, 202, 0.45);
+      color: #fff8f4;
+    }
+    .bm-item-badge {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 224, 218, 0.08);
+      color: rgba(255, 206, 220, 0.78);
+      margin-right: 4px;
+    }
+  
+    /* ==========================================================================
+       CENTERPIECE: INTERACTIVE CELESTIAL MOON & ROSE-GOLD ORBIT RINGS
+       ========================================================================== */
+    html:not([data-page="countdown"]) .celestial-center {
+      display: none !important;
+    }
+    .celestial-center {
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+    }
+    .moon-orb-btn {
+      position: relative;
+      width: clamp(164px, 44vw, 210px);
+      height: clamp(164px, 44vw, 210px);
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .moon-orb-btn:active {
+      transform: scale(0.94);
+    }
+    .orb-glow {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 224, 0.22) 0%, rgba(232, 134, 168, 0.08) 54%, transparent 74%);
+      filter: blur(14px);
+      animation: orbBreath 5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes orbBreath {
+      0% { transform: scale(0.92); opacity: 0.72; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .orb-ring-1 {
+      border: 1px solid rgba(255, 220, 210, 0.22);
+      animation: orbSpin 26s linear infinite;
+    }
+    .orb-ring-1::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffe0c4;
+      box-shadow: 0 0 10px #ffd8b5, 0 0 18px rgba(255, 180, 205, 0.8);
+    }
+    .orb-ring-2 {
+      inset: 11%;
+      border: 1px dashed rgba(248, 178, 202, 0.22);
+      animation: orbSpinRev 34s linear infinite;
+    }
+    .orb-ring-2::after {
+      content: "";
+      position: absolute;
+      bottom: -2.5px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffadc6;
+      box-shadow: 0 0 8px #ffadc6;
+    }
+    .orb-ring-3 {
+      inset: 22%;
+      border: 1px solid rgba(255, 236, 224, 0.12);
+    }
+    @keyframes orbSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbSpinRev {
+      to { transform: rotate(-360deg); }
+    }
+    .orb-moon-svg {
+      position: relative;
+      z-index: 2;
+      animation: moonFloat 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes moonFloat {
+      0% { transform: translateY(-3px) rotate(-3deg); }
+      100% { transform: translateY(4px) rotate(3deg); }
+    }
+    .orb-date-stamp {
+      position: absolute;
+      bottom: 16%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.26em;
+      color: rgba(252, 224, 214, 0.62);
+      pointer-events: none;
+    }
+    .orb-ripple {
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      border: 1.2px solid rgba(255, 210, 224, 0.72);
+      pointer-events: none;
+      animation: orbRippleOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes orbRippleOut {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .orb-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #ffe6d0;
+      box-shadow: 0 0 8px #ffadc6;
+      pointer-events: none;
+      animation: orbSparkFly 0.9s ease-out forwards;
+    }
+    @keyframes orbSparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--sx), var(--sy)) scale(0.1); opacity: 0; }
+    }
+    .orb-note {
+      max-width: min(300px, 84vw);
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.04rem;
+      line-height: 1.38;
+      color: rgba(255, 226, 220, 0.78);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      min-height: 1.5em;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .orb-note.fading {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    /* Fine-tune vertical rhythm on mobile screens so top, moon, countdown, and song bar breathe evenly */
+    @media (max-width: 640px) {
+      html[data-page="countdown"] .hero-top-copy {
+        margin-top: 12px !important;
+      }
+      .celestial-center {
+        top: 50%;
+        gap: 11px;
+      }
+      .moon-orb-btn {
+        width: 172px;
+        height: 172px;
+      }
+      .orb-moon-svg {
+        width: 82px;
+        height: 82px;
+      }
+    }
+    @media (max-height: 700px) {
+      .celestial-center {
+        top: 51%;
+        gap: 6px;
+      }
+      .moon-orb-btn {
+        width: 136px;
+        height: 136px;
+      }
+      .orb-moon-svg {
+        width: 66px;
+        height: 66px;
+      }
+    }
+  
+    /* ==========================================================================
+       MORPHING CELESTIAL ICON + ZERO-OVERLAP VERTICAL SPACING
+       ========================================================================== */
+    .orb-icon-stage {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 92px;
+      height: 92px;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      animation: moonFloat 6s ease-in-out infinite alternate;
+    }
+    .orb-icon-stage.morphing {
+      opacity: 0;
+      transform: scale(0.55) rotate(-28deg);
+    }
+    .orb-icon-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Guarantee zero overlap across all mobile heights */
+    html[data-page="countdown"] .hero-top-copy {
+      margin-top: clamp(8px, 2.2vh, 26px) !important;
+      gap: 7px !important;
+    }
+    html[data-page="countdown"] .romantic-subtitle {
+      max-width: min(320px, 86vw) !important;
+      font-size: clamp(0.95rem, 3.6vw, 1.15rem) !important;
+      line-height: 1.38 !important;
+      min-height: 2.76em;
+    }
+    html[data-page="countdown"] .celestial-center {
+      top: 52% !important;
+      gap: 0 !important;
+    }
+    html[data-page="countdown"] .moon-orb-btn {
+      width: clamp(148px, 40vw, 186px) !important;
+      height: clamp(148px, 40vw, 186px) !important;
+    }
+    @media (max-height: 760px) {
+      html[data-page="countdown"] .celestial-center {
+        top: 53% !important;
+      }
+      html[data-page="countdown"] .moon-orb-btn {
+        width: 144px !important;
+        height: 144px !important;
+      }
+      .orb-icon-stage {
+        width: 74px;
+        height: 74px;
+      }
+    }
+    @media (max-height: 670px) {
+      html[data-page="countdown"] .moon-orb-btn {
+        width: 122px !important;
+        height: 122px !important;
+      }
+      .orb-icon-stage {
+        width: 62px;
+        height: 62px;
+      }
+    }
+  
+    /* ==========================================================================
+       TIGHT BALANCED VERTICAL RHYTHM (ZERO AWKWARD GAP) + 15+ MIN REMIX DOCK
+       ========================================================================== */
+    html[data-page="countdown"] .hero-top-copy {
+      margin-top: clamp(18px, 4.5vh, 42px) !important;
+      gap: 8px !important;
+    }
+    html[data-page="countdown"] .celestial-center {
+      top: 47.5% !important;
+    }
+    html[data-page="countdown"] .moon-orb-btn {
+      width: clamp(178px, 48vw, 224px) !important;
+      height: clamp(178px, 48vw, 224px) !important;
+    }
+    .orb-icon-stage {
+      width: clamp(86px, 23vw, 108px) !important;
+      height: clamp(86px, 23vw, 108px) !important;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px) !important;
+      gap: 6px !important;
+    }
+    .turning-kicker {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9.5px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(248, 206, 218, 0.64);
+      margin-bottom: 4px;
+    }
+    .bm-dur-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(248, 174, 198, 0.16);
+      border: 1px solid rgba(248, 178, 202, 0.3);
+      color: #ffdce8;
+      flex: 0 0 auto;
+    }
+    .bm-yt-drawer[hidden] { display: none !important; }
+    .bm-yt-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 8px);
+      border-radius: 16px;
+      background: rgba(14, 6, 22, 0.92);
+      border: 1px solid rgba(255, 220, 214, 0.2);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+    .bm-yt-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #08030e;
+    }
+    .bm-yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    @media (max-height: 700px) {
+      html[data-page="countdown"] .hero-top-copy {
+        margin-top: 10px !important;
+      }
+      html[data-page="countdown"] .celestial-center {
+        top: 46% !important;
+      }
+      html[data-page="countdown"] .moon-orb-btn {
+        width: 146px !important;
+        height: 146px !important;
+      }
+    }
+  
+    /* ==========================================================================
+       MATHEMATICALLY OVERLAP-PROOF 3-ZONE FLEX LAYOUT (DEAD-CENTER ORB!)
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      padding: 96px 16px calc(max(12px, env(safe-area-inset-bottom)) + 74px) !important;
+      gap: 0 !important;
+      overflow: hidden !important;
+    }
+    html[data-page="countdown"] .hero-top-copy {
+      position: relative !important;
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+      padding-top: 6px !important;
+      z-index: 6 !important;
+    }
+    html[data-page="countdown"] .celestial-center {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      transform: none !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      z-index: 15 !important;
+    }
+    html[data-page="countdown"] .moon-orb-btn {
+      width: clamp(132px, min(42vw, 24dvh), 196px) !important;
+      height: clamp(132px, min(42vw, 24dvh), 196px) !important;
+    }
+    html[data-page="countdown"] .orb-icon-stage {
+      width: clamp(66px, min(21vw, 12dvh), 98px) !important;
+      height: clamp(66px, min(21vw, 12dvh), 98px) !important;
+    }
+    html[data-page="countdown"] .hero-bottom-panel {
+      position: relative !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      flex: 0 0 auto !important;
+      width: min(720px, 100%) !important;
+      margin: 0 !important;
+      padding: 0 0 4px !important;
+      gap: 6px !important;
+      z-index: 20 !important;
+    }
+  
+    /* ==========================================================================
+       SAFE TOP CLEARANCE FOR HEADING + EXACT DEAD-CENTER MOON ORB
+       ========================================================================== */
+    html[data-page="countdown"] .hero-countdown {
+      padding-top: 116px !important;
+      padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px) !important;
+    }
+    html[data-page="countdown"] .hero-top-copy {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      width: min(92vw, 680px) !important;
+      margin: 0 auto 4px !important;
+      padding-top: 2px !important;
+      z-index: 6 !important;
+    }
+    html[data-page="countdown"] .celestial-center {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 6px 0 !important;
+    }
+    html[data-page="countdown"] .moon-orb-btn {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    html[data-page="countdown"] .orb-icon-stage {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* ==========================================================================
+       SWIPEABLE LUXURY THEMES (EXACT SELECTORS + FULL CONTRAST TEXT PER THEME)
+       1. White & Gold (ivory-gold)
+       2. Pure White (pure-white)
+       3. White & Black (noir-pearl)
+       4. Emerald Aurora (aurora)
+       ========================================================================== */
+    html[data-page="countdown"] .romantic-silk-bg,
+    html[data-page="countdown"] .romantic-moon-halo,
+    html[data-page="countdown"] .romantic-vignette,
+    html[data-page="countdown"] .hero-countdown,
+    html[data-page="countdown"] .hero-top-copy,
+    html[data-page="countdown"] .hero-bottom-panel,
+    html[data-page="countdown"] .bm-bar,
+    html[data-page="countdown"] .game-launch,
+    html[data-page="countdown"] .cd-digit,
+    html[data-page="countdown"] .cd-label,
+    html[data-page="countdown"] .cd-sep,
+    html[data-page="countdown"] .turning-kicker,
+    html[data-page="countdown"] .romantic-eyebrow,
+    html[data-page="countdown"] .hero-italic-head,
+    html[data-page="countdown"] .romantic-subtitle {
+      transition: background 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.45s ease,
+                  border-color 0.45s ease,
+                  box-shadow 0.55s ease !important;
+    }
+
+    html[data-page="countdown"] .countdown-extras {
+      justify-content: center !important;
+    }
+
+    /* Subtle slide-to-change-theme hint */
+    html[data-page="countdown"] .hero-countdown {
+      touch-action: pan-y;
+    }
+    html[data-page="countdown"] .swipe-mood-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
+      font-size: 0.64rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 240, 232, 0.58);
+      user-select: none;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    html[data-page="countdown"] .swipe-mood-hint strong {
+      font-weight: 600;
+      color: rgba(255, 224, 178, 0.92);
+    }
+    html[data-page="countdown"] .swipe-arrow {
+      font-size: 0.88rem;
+      opacity: 0.72;
+      animation: swipeNudge 2.6s ease-in-out infinite;
+    }
+    @keyframes swipeNudge {
+      0%, 100% { transform: translateX(0); opacity: 0.45; }
+      50% { transform: translateX(2px); opacity: 0.95; }
+    }
+
+    /* ---- THEME 1: WHITE & GOLD (IVORY PEARL & BRUSHED ROYAL GOLD) ---- */
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] {
+      --countdown-bg: #faf3e6;
+      --countdown-accent: #9c6c18;
+      --countdown-accent-rgb: 156, 108, 24;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .hero-countdown,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .hero-bg-grad {
+      background: #faf3e6 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-silk-bg {
+      background:
+        radial-gradient(ellipse 72% 54% at 50% 18%, rgba(232, 186, 102, 0.28), transparent 65%),
+        radial-gradient(ellipse 62% 50% at 16% 84%, rgba(242, 206, 152, 0.34), transparent 64%),
+        radial-gradient(ellipse 58% 48% at 86% 74%, rgba(238, 198, 174, 0.28), transparent 62%),
+        linear-gradient(165deg, #fffefb 0%, #fbf5e9 44%, #f3e5cb 82%, #fffcf6 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-moon-halo {
+      background: radial-gradient(circle, rgba(226, 176, 84, 0.24) 0%, rgba(240, 202, 136, 0.12) 40%, transparent 72%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-vignette {
+      background: radial-gradient(circle at 50% 48%, transparent 48%, rgba(176, 132, 60, 0.16) 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-eyebrow,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .eyebrow,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .turning-kicker {
+      color: #8c5d12 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .hero-italic-head {
+      color: #2b1d0d !important;
+      background: none !important;
+      -webkit-text-fill-color: #2b1d0d !important;
+      text-shadow: 0 2px 14px rgba(176, 128, 42, 0.14) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .hero-italic-head .headline-accent {
+      background: linear-gradient(125deg, #8c5c10 0%, #c48d28 55%, #9c6a16 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-subtitle,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] #romanticWhisper {
+      color: #4a3519 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .ghost-word {
+      color: rgba(176, 124, 38, 0.06) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .orb-ring {
+      border-color: rgba(168, 118, 32, 0.32) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .orb-icon-stage svg {
+      filter: drop-shadow(0 8px 20px rgba(154, 106, 24, 0.34)) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .cd-digit {
+      background: linear-gradient(180deg, #2b1d0e 0%, #7a5010 78%, #b37e20 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .cd-unit-secs .cd-digit,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] #cdSecs {
+      background: linear-gradient(180deg, #a66f14 0%, #cf952c 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .cd-label,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .cd-sep {
+      color: #825818 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .romantic-hairline span {
+      background: linear-gradient(90deg, transparent, rgba(168, 118, 32, 0.55), transparent) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .swipe-mood-hint {
+      color: rgba(84, 56, 18, 0.72) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .swipe-mood-hint strong {
+      color: #7d500c !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .game-launch {
+      background: rgba(255, 252, 245, 0.84) !important;
+      border-color: rgba(176, 124, 38, 0.40) !important;
+      color: #5e3d0c !important;
+      box-shadow: 0 8px 24px rgba(164, 118, 42, 0.12) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-bar {
+      background: rgba(255, 252, 245, 0.86) !important;
+      border-color: rgba(176, 124, 38, 0.34) !important;
+      box-shadow: 0 12px 32px rgba(154, 108, 34, 0.12) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-title,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-btn,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-play {
+      color: #362410 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-artist,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-time {
+      color: rgba(92, 62, 20, 0.78) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-play {
+      background: rgba(176, 124, 38, 0.16) !important;
+      border-color: rgba(176, 124, 38, 0.44) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-progress-fill {
+      background: linear-gradient(90deg, #a8741c, #dfb052) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-drawer {
+      background: rgba(255, 251, 243, 0.97) !important;
+      border-color: rgba(176, 124, 38, 0.32) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-drawer-head,
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-item strong {
+      color: #362410 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="ivory-gold"] .bm-item small {
+      color: rgba(92, 62, 20, 0.74) !important;
+    }
+
+    /* ---- THEME 2: PURE WHITE (CRISP SNOW PEARL & CHARCOAL LUXURY) ---- */
+    html[data-page="countdown"][data-countdown-theme="pure-white"] {
+      --countdown-bg: #ffffff;
+      --countdown-accent: #18181c;
+      --countdown-accent-rgb: 24, 24, 28;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .hero-countdown,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .hero-bg-grad {
+      background: #ffffff !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-silk-bg {
+      background:
+        radial-gradient(ellipse 70% 52% at 50% 20%, rgba(232, 236, 246, 0.55), transparent 65%),
+        radial-gradient(ellipse 58% 48% at 18% 82%, rgba(244, 232, 238, 0.45), transparent 64%),
+        radial-gradient(ellipse 58% 48% at 84% 76%, rgba(230, 238, 248, 0.45), transparent 62%),
+        linear-gradient(165deg, #ffffff 0%, #f9fafc 50%, #f2f4f8 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-moon-halo {
+      background: radial-gradient(circle, rgba(206, 212, 226, 0.32) 0%, rgba(226, 230, 240, 0.14) 44%, transparent 72%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-vignette {
+      background: radial-gradient(circle at 50% 48%, transparent 50%, rgba(180, 186, 202, 0.18) 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-eyebrow,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .eyebrow,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .turning-kicker {
+      color: #4e5362 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .hero-italic-head {
+      color: #111216 !important;
+      background: none !important;
+      -webkit-text-fill-color: #111216 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .hero-italic-head .headline-accent {
+      background: linear-gradient(125deg, #111216 0%, #52576a 55%, #1d1f26 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-subtitle,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] #romanticWhisper {
+      color: #363a45 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .ghost-word {
+      color: rgba(20, 22, 30, 0.045) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .orb-ring {
+      border-color: rgba(24, 28, 38, 0.18) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .orb-icon-stage svg {
+      filter: drop-shadow(0 8px 20px rgba(32, 38, 52, 0.22)) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .cd-digit {
+      background: linear-gradient(180deg, #0f1014 0%, #3a3e4c 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .cd-unit-secs .cd-digit,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] #cdSecs {
+      background: linear-gradient(180deg, #b85878 0%, #7d3650 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .cd-label,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .cd-sep {
+      color: #555a68 !important;
+      text-shadow: none !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .romantic-hairline span {
+      background: linear-gradient(90deg, transparent, rgba(24, 28, 38, 0.28), transparent) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .swipe-mood-hint {
+      color: rgba(42, 46, 56, 0.65) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .swipe-mood-hint strong {
+      color: #111216 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .game-launch {
+      background: rgba(255, 255, 255, 0.88) !important;
+      border-color: rgba(24, 28, 38, 0.20) !important;
+      color: #16181e !important;
+      box-shadow: 0 8px 24px rgba(20, 24, 36, 0.08) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-bar {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border-color: rgba(24, 28, 38, 0.16) !important;
+      box-shadow: 0 12px 32px rgba(20, 24, 36, 0.09) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-title,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-btn,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-play {
+      color: #14161c !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-artist,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-time {
+      color: rgba(58, 62, 74, 0.78) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-play {
+      background: rgba(24, 28, 38, 0.08) !important;
+      border-color: rgba(24, 28, 38, 0.24) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-progress-fill {
+      background: linear-gradient(90deg, #181a22, #62687a) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-drawer {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border-color: rgba(24, 28, 38, 0.16) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-drawer-head,
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-item strong {
+      color: #14161c !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="pure-white"] .bm-item small {
+      color: rgba(58, 62, 74, 0.74) !important;
+    }
+
+    /* ---- THEME 3: WHITE & BLACK (OBSIDIAN NOIR & PURE PEARL WHITE) ---- */
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] {
+      --countdown-bg: #050507;
+      --countdown-accent: #f4f4f7;
+      --countdown-accent-rgb: 244, 244, 247;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .hero-countdown,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .hero-bg-grad {
+      background: #050507 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .romantic-silk-bg {
+      background:
+        radial-gradient(ellipse 68% 52% at 50% 22%, rgba(255, 255, 255, 0.10), transparent 64%),
+        radial-gradient(ellipse 56% 48% at 18% 82%, rgba(196, 202, 218, 0.08), transparent 62%),
+        radial-gradient(ellipse 56% 48% at 84% 76%, rgba(255, 255, 255, 0.07), transparent 60%),
+        linear-gradient(165deg, #020203 0%, #09090d 48%, #121218 82%, #040406 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .romantic-moon-halo {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(210, 214, 224, 0.07) 42%, transparent 72%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .romantic-vignette {
+      background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(0, 0, 0, 0.82) 100%) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .romantic-eyebrow,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .eyebrow,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .turning-kicker {
+      color: rgba(242, 244, 248, 0.78) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .hero-italic-head {
+      color: #ffffff !important;
+      -webkit-text-fill-color: #ffffff !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .hero-italic-head .headline-accent {
+      background: linear-gradient(125deg, #ffffff 0%, #dcdde6 60%, #b4b8c6 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .romantic-subtitle,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] #romanticWhisper {
+      color: rgba(242, 244, 248, 0.82) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .orb-ring {
+      border-color: rgba(255, 255, 255, 0.24) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .cd-digit {
+      background: linear-gradient(180deg, #ffffff 0%, #dcdde4 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .cd-unit-secs .cd-digit,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] #cdSecs {
+      background: linear-gradient(180deg, #ffffff 0%, #bfc4d2 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .cd-label,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .cd-sep {
+      color: rgba(232, 234, 240, 0.64) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .swipe-mood-hint {
+      color: rgba(235, 238, 245, 0.58) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .swipe-mood-hint strong {
+      color: #ffffff !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .game-launch,
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .bm-bar {
+      background: rgba(14, 14, 18, 0.74) !important;
+      border-color: rgba(255, 255, 255, 0.20) !important;
+      color: #ffffff !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="noir-pearl"] .bm-progress-fill {
+      background: linear-gradient(90deg, #ffffff, #b4b8c6) !important;
+    }
+
+    /* ---- THEME 4: EMERALD AURORA (MINT-PEARL & MIDNIGHT TEAL TEXT) ---- */
+    html[data-page="countdown"][data-countdown-theme="aurora"] .romantic-eyebrow,
+    html[data-page="countdown"][data-countdown-theme="aurora"] .turning-kicker {
+      color: #8ee6d8 !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .hero-italic-head {
+      color: #f0fffd !important;
+      -webkit-text-fill-color: #f0fffd !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .hero-italic-head .headline-accent {
+      background: linear-gradient(125deg, #a8f5e8 0%, #68d8c8 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .romantic-subtitle,
+    html[data-page="countdown"][data-countdown-theme="aurora"] #romanticWhisper {
+      color: rgba(226, 252, 248, 0.84) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .cd-digit {
+      background: linear-gradient(180deg, #f4fffe 0%, #98ebe0 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .cd-unit-secs .cd-digit,
+    html[data-page="countdown"][data-countdown-theme="aurora"] #cdSecs {
+      background: linear-gradient(180deg, #75ddcf 0%, #c89ef8 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .cd-label,
+    html[data-page="countdown"][data-countdown-theme="aurora"] .cd-sep {
+      color: rgba(160, 236, 224, 0.72) !important;
+    }
+    html[data-page="countdown"][data-countdown-theme="aurora"] .swipe-mood-hint strong {
+      color: #8ee6d8 !important;
+    }
+
+    /* ==========================================================================
+       ZERO-GLITCH GPU-ONLY THEME-SWIPE SHUFFLE & RE-SETTLE CHOREOGRAPHY
+       ========================================================================== */
+    .theme-veil-sweep {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      background: linear-gradient(105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(255, 238, 206, 0.16) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        transparent 100%);
+      transform: translate3d(-110%, 0, 0);
+    }
+    .theme-veil-sweep.sweep-left {
+      animation: veilSweepLeft 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .theme-veil-sweep.sweep-right {
+      animation: veilSweepRight 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes veilSweepLeft {
+      0%   { opacity: 0; transform: translate3d(105%, 0, 0); }
+      40%  { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(-105%, 0, 0); }
+    }
+    @keyframes veilSweepRight {
+      0%   { opacity: 0; transform: translate3d(-105%, 0, 0); }
+      40%  { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(105%, 0, 0); }
+    }
+
+    /* Pure GPU transform + opacity (no blur repaints, no snap) */
+    @keyframes silkyShuffleLeft {
+      0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      42%  { transform: translate3d(-16px, -6px, 0) scale(0.96); opacity: 0.22; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    @keyframes silkyShuffleRight {
+      0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      42%  { transform: translate3d(16px, -6px, 0) scale(0.96); opacity: 0.22; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    @keyframes silkyOrbLeft {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      44%  { transform: translate3d(-14px, 6px, 0) rotate(-18deg) scale(0.88); opacity: 0.45; }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes silkyOrbRight {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      44%  { transform: translate3d(14px, 6px, 0) rotate(18deg) scale(0.88); opacity: 0.45; }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+    }
+    @keyframes silkyDigitLeft {
+      0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      42%  { transform: translate3d(-12px, 8px, 0) scale(0.92); opacity: 0.25; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    @keyframes silkyDigitRight {
+      0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      42%  { transform: translate3d(12px, 8px, 0) scale(0.92); opacity: 0.25; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    @keyframes silkyDockBreath {
+      0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+      44%  { transform: translate3d(0, 6px, 0) scale(0.98); opacity: 0.72; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+
+    html.theme-shuffling-left .romantic-eyebrow,
+    html.theme-shuffling-left .hero-italic-head,
+    html.theme-shuffling-left .romantic-subtitle,
+    html.theme-shuffling-left .moon-orb-btn,
+    html.theme-shuffling-left .turning-kicker,
+    html.theme-shuffling-left .cd-unit,
+    html.theme-shuffling-left .game-launch,
+    html.theme-shuffling-left .bm-bar,
+    html.theme-shuffling-right .romantic-eyebrow,
+    html.theme-shuffling-right .hero-italic-head,
+    html.theme-shuffling-right .romantic-subtitle,
+    html.theme-shuffling-right .moon-orb-btn,
+    html.theme-shuffling-right .turning-kicker,
+    html.theme-shuffling-right .cd-unit,
+    html.theme-shuffling-right .game-launch,
+    html.theme-shuffling-right .bm-bar {
+      will-change: transform, opacity;
+    }
+
+    html.theme-shuffling-left .romantic-eyebrow { animation: silkyShuffleLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
+    html.theme-shuffling-left .hero-italic-head { animation: silkyShuffleLeft 0.66s cubic-bezier(0.22, 1, 0.36, 1) 35ms both !important; }
+    html.theme-shuffling-left .romantic-subtitle { animation: silkyShuffleLeft 0.68s cubic-bezier(0.22, 1, 0.36, 1) 70ms both !important; }
+    html.theme-shuffling-left .moon-orb-btn { animation: silkyOrbLeft 0.70s cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important; }
+    html.theme-shuffling-left .turning-kicker { animation: silkyShuffleLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 50ms both !important; }
+    html.theme-shuffling-left .cd-unit:nth-of-type(1) { animation: silkyDigitLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 30ms both !important; }
+    html.theme-shuffling-left .cd-unit:nth-of-type(2) { animation: silkyDigitLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 65ms both !important; }
+    html.theme-shuffling-left .cd-unit:nth-of-type(3) { animation: silkyDigitLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 100ms both !important; }
+    html.theme-shuffling-left .cd-unit:nth-of-type(4) { animation: silkyDigitLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) 135ms both !important; }
+    html.theme-shuffling-left .game-launch,
+    html.theme-shuffling-left .bm-bar { animation: silkyDockBreath 0.64s cubic-bezier(0.22, 1, 0.36, 1) 45ms both !important; }
+
+    html.theme-shuffling-right .romantic-eyebrow { animation: silkyShuffleRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
+    html.theme-shuffling-right .hero-italic-head { animation: silkyShuffleRight 0.66s cubic-bezier(0.22, 1, 0.36, 1) 35ms both !important; }
+    html.theme-shuffling-right .romantic-subtitle { animation: silkyShuffleRight 0.68s cubic-bezier(0.22, 1, 0.36, 1) 70ms both !important; }
+    html.theme-shuffling-right .moon-orb-btn { animation: silkyOrbRight 0.70s cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important; }
+    html.theme-shuffling-right .turning-kicker { animation: silkyShuffleRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 50ms both !important; }
+    html.theme-shuffling-right .cd-unit:nth-of-type(1) { animation: silkyDigitRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 135ms both !important; }
+    html.theme-shuffling-right .cd-unit:nth-of-type(2) { animation: silkyDigitRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 100ms both !important; }
+    html.theme-shuffling-right .cd-unit:nth-of-type(3) { animation: silkyDigitRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 65ms both !important; }
+    html.theme-shuffling-right .cd-unit:nth-of-type(4) { animation: silkyDigitRight 0.64s cubic-bezier(0.22, 1, 0.36, 1) 30ms both !important; }
+    html.theme-shuffling-right .game-launch,
+    html.theme-shuffling-right .bm-bar { animation: silkyDockBreath 0.64s cubic-bezier(0.22, 1, 0.36, 1) 45ms both !important; }
   </style>
 </head>
 <body>
@@ -2256,10 +4610,13 @@
   <nav class="stage-preview-nav" aria-label="Birthday stage previews">
     <a class="stage-preview-link" data-stage="countdown" href="?page=countdown&amp;previewStages=1">Countdown</a>
     <a class="stage-preview-link" data-stage="celebration" href="?page=celebration&amp;previewStages=1">Celebration</a>
+    <a class="stage-preview-link" data-stage="portrait" href="?page=portrait&amp;previewStages=1">3D Scene</a>
     <a class="stage-preview-link" data-stage="wishes" href="?page=wishes&amp;previewStages=1">Wishes</a>
     <a class="stage-preview-link" data-stage="compliments" href="?page=compliments&amp;previewStages=1">100 Compliments</a>
     <a class="stage-preview-link" data-stage="letter" href="?page=letter&amp;previewStages=1">Letter</a>
   </nav>
+
+  <div class="next-stage-wait-line" aria-live="polite">✦ Wait for the next stage · Unlocks at Midnight ✦</div>
 
   <!-- ========================================================================
        PAGE 1: COUNTDOWN HERO (GHOST "DOLLY" + CUTOUT LAYER + GLASS CARDS)
@@ -2268,23 +4625,14 @@
     <div class="hero-bg-grad" aria-hidden="true"></div>
     <div class="countdown-stars" aria-hidden="true"></div>
     <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
-    <div class="countdown-ambience" aria-hidden="true">
-      <!-- Photo by Alexandr Hovhannisyan via Unsplash -->
-      <img class="countdown-photo" src="./assets/flowers/poppy-field.jpg" alt="" />
-      <div class="countdown-photo-shade"></div>
+    <div class="countdown-ambience romantic-sky-wrap" aria-hidden="true">
+      <div class="romantic-silk-bg"></div>
+      <div class="romantic-moon-halo"></div>
+      <canvas id="romanticSkyCanvas"></canvas>
+      <div class="romantic-vignette"></div>
     </div>
     <div class="countdown-extras" aria-label="Countdown page options">
-      <div class="theme-picker" role="group" aria-label="Choose a countdown theme">
-        <span class="theme-picker-label">Theme</span>
-        <button class="theme-swatch" type="button" data-theme="midnight" aria-label="Midnight theme" aria-pressed="true" style="--swatch:#d4ad72"></button>
-        <button class="theme-swatch" type="button" data-theme="rose" aria-label="Rose theme" aria-pressed="false" style="--swatch:#e68da9"></button>
-        <button class="theme-swatch" type="button" data-theme="aurora" aria-label="Aurora theme" aria-pressed="false" style="--swatch:#58c6b7"></button>
-      </div>
-      <button class="music-toggle" id="music-toggle" type="button" aria-label="Play birthday melody" aria-pressed="false" title="Play birthday melody">
-        <span class="music-glyph" aria-hidden="true">♫</span>
-      </button>
-      <span class="music-status" id="music-status" aria-live="polite"></span>
-      <button class="game-launch" id="open-games" type="button">While we wait · Play</button>
+      <button class="game-launch" id="open-arcade" type="button">✦ Play</button>
     </div>
 
     <!-- Giant ghosted serif wordmark -->
@@ -2297,9 +4645,22 @@
     </div>
 
     <div class="hero-top-copy">
-      <div class="eyebrow">23 December 2026 • 00:00 Midnight</div>
-      <h1 class="hero-italic-head standard-headline">Something special is coming…</h1>
-      <h1 class="hero-italic-head last-day-headline">It’s almost your day, Dolly!</h1>
+      <div class="eyebrow romantic-eyebrow">23 December 2026 &nbsp;·&nbsp; Midnight</div>
+      <h1 class="hero-italic-head standard-headline">For you, <span class="headline-accent">Dolly</span></h1>
+      <h1 class="hero-italic-head last-day-headline">Almost your day, <span class="headline-accent">Dolly</span></h1>
+      <p class="romantic-subtitle" id="romanticWhisper">Even from a distance, some dates still feel like magic.</p>
+    </div>
+
+    <!-- Interactive Centerpiece: Morphing Celestial Icon (Moon -> Sun -> Rose -> Star -> Butterfly -> Heart -> Planet) -->
+    <div class="celestial-center" id="celestialCenter">
+      <button class="moon-orb-btn" id="moonOrbBtn" type="button" aria-label="Tap to change celestial icon">
+        <span class="orb-ring orb-ring-1" aria-hidden="true"></span>
+        <span class="orb-ring orb-ring-2" aria-hidden="true"></span>
+        <span class="orb-ring orb-ring-3" aria-hidden="true"></span>
+        <span class="orb-glow" id="orbGlow" aria-hidden="true"></span>
+        <div class="orb-icon-stage" id="orbIconStage" aria-hidden="true"></div>
+        
+      </button>
     </div>
     <div class="portrait-page-copy">A little 3D magic for Dolly</div>
 
@@ -2308,26 +4669,35 @@
     </div>
 
     <div class="hero-bottom-panel">
-      <div class="countdown-grid" id="countdownGrid" role="timer" aria-live="polite">
-        <div class="glass-card">
+      <div class="turning-kicker">Turning 23 in</div>
+      <div class="countdown-grid frameless-timer" id="countdownGrid" role="timer" aria-live="polite">
+        <div class="glass-card cd-unit">
           <div class="cd-digit-box"><span class="cd-digit" id="cdDays">00</span></div>
           <div class="cd-label">Days</div>
         </div>
-        <div class="glass-card">
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="glass-card cd-unit">
           <div class="cd-digit-box"><span class="cd-digit" id="cdHours">00</span></div>
           <div class="cd-label">Hours</div>
         </div>
-        <div class="glass-card">
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="glass-card cd-unit">
           <div class="cd-digit-box"><span class="cd-digit" id="cdMins">00</span></div>
-          <div class="cd-label">Minutes</div>
+          <div class="cd-label">Mins</div>
         </div>
-        <div class="glass-card">
+        <span class="cd-sep" aria-hidden="true">:</span>
+        <div class="glass-card cd-unit cd-unit-secs">
           <div class="cd-digit-box"><span class="cd-digit" id="cdSecs">00</span></div>
-          <div class="cd-label">Seconds</div>
+          <div class="cd-label">Secs</div>
         </div>
       </div>
-      <div class="last-day-note" aria-live="polite">Just one more day, Dolly ✦</div>
-      <div class="journey-lock" id="journeyLock">Next page unlocks when the countdown ends</div>
+      <div class="romantic-hairline" aria-hidden="true"><span></span></div>
+
+      <div class="swipe-mood-hint" id="swipeMoodHint" aria-live="polite">
+        <span class="swipe-arrow">‹</span>
+        <span class="swipe-hint-text">Slide left or right to shift the mood · <strong id="swipeThemeName">Emerald Aurora</strong></span>
+        <span class="swipe-arrow">›</span>
+      </div>
 
       <!-- Appears at zero (or when testing ending) -->
       <div class="start-cta-wrap" id="startCtaWrap">
@@ -2419,9 +4789,104 @@
     </section>
   </div>
 
+  
+  <div class="arc-overlay" id="arcade-overlay" hidden>
+    <section class="arc-modal" role="dialog" aria-modal="true" aria-label="Playable mini games">
+      <div class="arc-header">
+        <button class="arc-back" id="arc-back" type="button" hidden>← Games</button>
+        <span class="arc-title" id="arc-header-title">Midnight Arcade</span>
+        <button class="arc-close" id="arc-close" type="button" aria-label="Close">×</button>
+      </div>
+
+      <!-- Picker -->
+      <div class="arc-picker" id="arc-picker">
+        <p class="arc-sub">Play something fun while waiting for midnight</p>
+        <button class="arc-card" type="button" data-game="fly">
+          <div class="arc-card-icon">✦</div>
+          <div class="arc-card-body">
+            <strong>Moonlight Fly</strong>
+            <small>Tap to glide through glowing crystal pillars</small>
+          </div>
+          <span class="arc-arrow">→</span>
+        </button>
+        <button class="arc-card" type="button" data-game="stack">
+          <div class="arc-card-icon">▤</div>
+          <div class="arc-card-body">
+            <strong>Rose Stack</strong>
+            <small>Tap at the perfect moment to stack the tower</small>
+          </div>
+          <span class="arc-arrow">→</span>
+        </button>
+      </div>
+
+      <!-- GAME 2: MOONLIGHT FLY -->
+      <div class="arc-stage" id="stage-fly" hidden>
+        <div class="arc-hud">
+          <div class="arc-stat"><span>Score</span><strong id="fly-score">0</strong></div>
+          <div class="arc-stat"><span>Best</span><strong id="fly-best">0</strong></div>
+          <button class="arc-btn" id="fly-reset" type="button">Restart</button>
+        </div>
+        <canvas class="arc-canvas" id="fly-canvas" width="320" height="400"></canvas>
+        <p class="arc-hint" id="fly-msg">Tap canvas (or Space) to fly</p>
+      </div>
+
+      <!-- GAME 3: ROSE STACK -->
+      <div class="arc-stage" id="stage-stack" hidden>
+        <div class="arc-hud">
+          <div class="arc-stat"><span>Height</span><strong id="stack-score">0</strong></div>
+          <div class="arc-stat"><span>Best</span><strong id="stack-best">0</strong></div>
+          <button class="arc-btn" id="stack-reset" type="button">Restart</button>
+        </div>
+        <canvas class="arc-canvas" id="stack-canvas" width="320" height="400"></canvas>
+        <p class="arc-hint" id="stack-msg">Tap canvas to drop block perfectly</p>
+      </div>
+    </section>
+  </div>
+
+  
+  <!-- Fixed Bottom Transparent Non-Stop Bollywood Remix DJ Dock (Direct Audio, Zero YouTube!) -->
+  <div class="bm-dock" id="bmDock" aria-label="Non-stop Bollywood remix mashup player">
+    <div class="bm-drawer" id="bmDrawer" hidden>
+      <div class="bm-drawer-head">
+        <span>Curated Lovable Playlists</span>
+        <button class="bm-drawer-close" id="bmDrawerClose" type="button" aria-label="Close mixes">×</button>
+      </div>
+      <div class="bm-list" id="bmList"></div>
+    </div>
+
+    <div class="bm-bar" id="bmBar">
+      <button class="bm-track-trigger" id="bmListToggle" type="button" aria-label="Choose remix set">
+        <div class="bm-cover" id="bmCover">
+          <span class="bm-cover-fallback">♪</span>
+        </div>
+        <div class="bm-meta">
+          <div class="bm-title-row">
+            <span class="bm-title" id="bmTitle">Midnight Bollywood Lo-Fi Mix</span>
+            <span class="bm-time" id="bmTime">0:00 / 15:00</span>
+          </div>
+          <div class="bm-artist" id="bmArtist">Non-Stop 30-Track Crossfade · Tap for mixes</div>
+        </div>
+      </button>
+      <div class="bm-controls">
+        <button class="bm-ctrl" id="bmPrev" type="button" aria-label="Previous track in mix">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="bm-play" id="bmPlay" type="button" aria-label="Play or pause remix" aria-pressed="false">
+          <svg class="bm-ic-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          <svg class="bm-ic-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="bm-ctrl" id="bmNext" type="button" aria-label="Next track in mix">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+      <div class="bm-progress-track" aria-hidden="true">
+        <div class="bm-progress-fill" id="bmProgressFill"></div>
+      </div>
+    </div>
+  </div>
   <section id="celebration" aria-label="Birthday rose and fireworks animation">
     <iframe src="hh.html" title="Dolly's rose, fireworks, and birthday messages"></iframe>
-    <a class="lux-btn primary celebration-next" href="?page=wishes" data-next-page="wishes">Next page · Wishes →</a>
+    <a class="lux-btn primary celebration-next" href="?page=portrait" data-next-page="portrait">Next page · 3D Scene →</a>
   </section>
 
   <!-- ========================================================================
@@ -2725,6 +5190,7 @@ Happy Birthday once again, Dolly!`;
       }
       requestAnimationFrame(render3D);
     }
+    if (activePage === 'portrait') window.addEventListener('load', initHero3D);
 
     /* ========================================================================
        COUNTDOWN PAGE: THEMES + QUIET PUZZLE INTERLUDE
@@ -2757,11 +5223,11 @@ Happy Birthday once again, Dolly!`;
     let musicNoteIndex = 0;
     let musicPlaying = false;
 
-    function updateMusicControl() {
+    function updateMusicControl() { if (!musicToggle) return;
       const label = musicPlaying ? 'Pause birthday melody' : 'Play birthday melody';
-      musicToggle.setAttribute('aria-label', label);
+      musicToggle?.setAttribute('aria-label', label);
       musicToggle.title = label;
-      musicToggle.setAttribute('aria-pressed', String(musicPlaying));
+      musicToggle?.setAttribute('aria-pressed', String(musicPlaying));
       musicStatus.textContent = musicPlaying ? 'Birthday melody is playing.' : 'Birthday melody paused.';
     }
 
@@ -2794,7 +5260,7 @@ Happy Birthday once again, Dolly!`;
       musicTimer = window.setTimeout(playNextBirthdayNote, 390);
     }
 
-    musicToggle.addEventListener('click', async () => {
+    musicToggle?.addEventListener('click', async () => {
       if (musicPlaying) {
         musicPlaying = false;
         window.clearTimeout(musicTimer);
@@ -3030,11 +5496,11 @@ Happy Birthday once again, Dolly!`;
     function closePuzzleDialog() {
       gameOverlay.hidden = true;
       showPuzzlePicker();
-      openGamesButton.focus();
+      openGamesButton?.focus();
     }
 
-    document.getElementById('close-games').addEventListener('click', closePuzzleDialog);
-    openGamesButton.addEventListener('click', () => {
+    document.getElementById('close-games')?.addEventListener('click', closePuzzleDialog);
+    openGamesButton?.addEventListener('click', () => {
       gameOverlay.hidden = false;
       showPuzzlePicker();
       document.querySelector('.game-choice').focus();
@@ -4168,6 +6634,1704 @@ Happy Birthday once again, Dolly!`;
       if (entries[0].isIntersecting && !letterStarted) startLetter();
     }, { threshold: 0.3 }).observe(letterSection);
 
+  })();
+  </script>
+
+  <script>
+  (() => {
+    // Living Midnight Romantic Sky Canvas (flowing silk aurora waves, roaming luminous fireflies with trails, drifting petals & twinkling stars)
+    const canvas = document.getElementById('romanticSkyCanvas');
+    if (canvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const stars = [];
+      const fireflies = [];
+      const petals = [];
+      const shooters = [];
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // 1. Twinkling stars
+      const starCount = w < 640 ? 64 : 105;
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.45 + Math.random() * 1.3,
+          a: Math.random() * Math.PI * 2,
+          s: 0.009 + Math.random() * 0.018,
+          hue: Math.random() > 0.65 ? '255, 206, 220' : (Math.random() > 0.5 ? '255, 232, 198' : '255, 250, 246')
+        });
+      }
+
+      // 2. Smooth roaming luminous fireflies with silky comet trails (gliding organically all over screen)
+      const fireflySpecs = [
+        { fx: 0.21, fy: 0.31, px: 0.2, py: 1.1, ax: 0.42, ay: 0.36, color: '255, 214, 158', size: 2.8 },
+        { fx: 0.17, fy: 0.25, px: 2.4, py: 0.5, ax: 0.44, ay: 0.38, color: '248, 166, 198', size: 2.6 },
+        { fx: 0.26, fy: 0.19, px: 4.1, py: 2.7, ax: 0.38, ay: 0.42, color: '255, 232, 204', size: 2.4 },
+        { fx: 0.14, fy: 0.22, px: 1.2, py: 3.9, ax: 0.45, ay: 0.35, color: '222, 178, 255', size: 2.5 },
+        { fx: 0.23, fy: 0.15, px: 5.0, py: 1.8, ax: 0.40, ay: 0.40, color: '255, 192, 214', size: 2.6 }
+      ];
+      for (const sp of fireflySpecs) {
+        fireflies.push({ ...sp, trail: [] });
+      }
+
+      // 3. Soft drifting translucent rose petals
+      const petalCount = w < 640 ? 10 : 16;
+      for (let i = 0; i < petalCount; i++) {
+        petals.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          rx: 4.5 + Math.random() * 4.5,
+          ry: 2.2 + Math.random() * 2.4,
+          vx: 0.18 + Math.random() * 0.26,
+          vy: 0.22 + Math.random() * 0.32,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.018,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.012 + Math.random() * 0.014,
+          alpha: 0.16 + Math.random() * 0.2,
+          color: Math.random() > 0.45 ? '255, 182, 206' : '255, 218, 176'
+        });
+      }
+
+      // 4. Flowing silk aurora light bands
+      const ribbons = [
+        { yBase: 0.30, amp: 48, freq: 0.0042, speed: 0.00055, width: 110, color: '248, 152, 192', alpha: 0.075 },
+        { yBase: 0.56, amp: 56, freq: 0.0036, speed: -0.00046, width: 125, color: '255, 208, 152', alpha: 0.065 },
+        { yBase: 0.74, amp: 42, freq: 0.0048, speed: 0.00038, width: 100, color: '196, 154, 248', alpha: 0.055 }
+      ];
+
+      let nextShooter = performance.now() + 2600;
+
+      function frame(now) {
+        if (document.documentElement.dataset.page === 'countdown') {
+          ctx.clearRect(0, 0, w, h);
+          const t = now * 0.001;
+
+          const activeTheme = document.documentElement.dataset.countdownTheme || 'ivory-gold';
+          const isLight = activeTheme === 'ivory-gold' || activeTheme === 'pure-white';
+          const isPureWhite = activeTheme === 'pure-white';
+          const isNoir = activeTheme === 'noir-pearl';
+
+          // Flowing silk aurora ribbons gliding smoothly across screen
+          ctx.save();
+          ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+          for (const rb of ribbons) {
+            const cy = h * rb.yBase + Math.sin(t * 0.45 + rb.yBase * 6) * 28;
+            ctx.beginPath();
+            for (let x = -20; x <= w + 20; x += 28) {
+              const y = cy
+                + Math.sin(x * rb.freq + now * rb.speed) * rb.amp
+                + Math.cos(x * rb.freq * 0.6 - now * rb.speed * 1.3) * (rb.amp * 0.45);
+              if (x === -20) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            const grad = ctx.createLinearGradient(0, cy - rb.width, 0, cy + rb.width);
+            grad.addColorStop(0, `rgba(${rb.color}, 0)`);
+            const rbCol = isPureWhite ? '168, 178, 204' : (isLight ? '208, 158, 68' : (isNoir ? '225, 228, 238' : rb.color));
+            const rbAlpha = isLight ? rb.alpha * 1.45 : (isNoir ? rb.alpha * 0.85 : rb.alpha);
+            grad.addColorStop(0.5, `rgba(${rbCol}, ${rbAlpha})`);
+            grad.addColorStop(1, `rgba(${rb.color}, 0)`);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = rb.width;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Twinkling midnight stars
+          for (const s of stars) {
+            s.a += s.s;
+            const alpha = 0.2 + (Math.sin(s.a) * 0.5 + 0.5) * 0.65;
+            const starHue = isPureWhite ? '120, 130, 154' : (isLight ? '176, 128, 42' : (isNoir ? '245, 247, 255' : s.hue));
+            ctx.fillStyle = `rgba(${starHue}, ${(isLight ? alpha * 0.55 : alpha).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Floating rose-gold petals gently drifting across viewport
+          for (const p of petals) {
+            p.sway += p.swaySpeed;
+            p.x += p.vx + Math.sin(p.sway) * 0.38;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (p.y > h + 20) { p.y = -18; p.x = Math.random() * w; }
+            if (p.x > w + 20) p.x = -18;
+            if (p.x < -20) p.x = w + 18;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            const pCol = isPureWhite ? '186, 140, 162' : (isLight ? '196, 146, 56' : (isNoir ? '236, 238, 246' : p.color));
+            ctx.fillStyle = `rgba(${pCol}, ${(isLight ? p.alpha * 1.35 : p.alpha).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Smooth roaming glowing fireflies with silky fading comet trails
+          ctx.save();
+          ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
+          for (const f of fireflies) {
+            const x = w * 0.5 + Math.sin(t * f.fx + f.px) * (w * f.ax) + Math.cos(t * f.fy * 0.6 + f.py) * (w * 0.06);
+            const y = h * 0.48 + Math.cos(t * f.fy + f.py) * (h * f.ay) + Math.sin(t * f.fx * 0.7 + f.px) * (h * 0.05);
+            f.trail.push({ x, y });
+            if (f.trail.length > 26) f.trail.shift();
+
+            // Silky ribbon trail
+            for (let i = 1; i < f.trail.length; i++) {
+              const p0 = f.trail[i - 1];
+              const p1 = f.trail[i];
+              const ratio = i / f.trail.length;
+              const fCol = isPureWhite ? '138, 148, 176' : (isLight ? '188, 134, 38' : (isNoir ? '240, 242, 250' : f.color));
+              ctx.strokeStyle = `rgba(${fCol}, ${(ratio * (isLight ? 0.44 : 0.36)).toFixed(3)})`;
+              ctx.lineWidth = f.size * ratio * 1.15;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+
+            // Soft outer halo + bright core
+            const pulse = 0.78 + Math.sin(t * 2.4 + f.px) * 0.22;
+            const haloR = f.size * 7.5 * pulse;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+            const fGlow = isPureWhite ? '148, 158, 186' : (isLight ? '196, 142, 42' : (isNoir ? '238, 240, 248' : f.color));
+            g.addColorStop(0, isLight ? `rgba(255, 236, 186, ${(0.9 * pulse).toFixed(2)})` : `rgba(255, 250, 244, ${(0.85 * pulse).toFixed(2)})`);
+            g.addColorStop(0.28, `rgba(${fGlow}, ${(0.45 * pulse).toFixed(2)})`);
+            g.addColorStop(1, `rgba(${fGlow}, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Occasional delicate shooting star
+          if (now > nextShooter) {
+            shooters.push({
+              x: Math.random() * w * 0.8 + w * 0.1,
+              y: Math.random() * h * 0.35,
+              vx: 5.5 + Math.random() * 3.5,
+              vy: 2.2 + Math.random() * 1.8,
+              life: 1
+            });
+            nextShooter = now + 4500 + Math.random() * 5500;
+          }
+          for (let i = shooters.length - 1; i >= 0; i--) {
+            const sh = shooters[i];
+            sh.x += sh.vx;
+            sh.y += sh.vy;
+            sh.life -= 0.022;
+            if (sh.life <= 0) { shooters.splice(i, 1); continue; }
+            const tailX = sh.x - sh.vx * 11;
+            const tailY = sh.y - sh.vy * 11;
+            const grad = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+            grad.addColorStop(0, `rgba(255, 240, 232, ${(sh.life * 0.85).toFixed(2)})`);
+            grad.addColorStop(1, 'rgba(255, 190, 210, 0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sh.x, sh.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // 105 Unique Shuffled Lovable Lines for Dolly (DOB 23 Dec 2003 -> Turning 23!)
+    const whisperEl = document.getElementById('romanticWhisper');
+    if (whisperEl) {
+      const lines = [
+        '23 December 2003 — the day the world got a little sweeter.',
+        'Almost 23, and somehow still my favorite kind of magic.',
+        'You have the prettiest smile that still lights up every memory.',
+        '23 looks like it was made just for someone as lovely as you.',
+        'Counting every second until you officially turn 23, Dolly.',
+        'Your laugh is still the sweetest sound I have ever known.',
+        'Born in December, yet you bring the warmest sunshine everywhere.',
+        'Chapter 23 is about to be your brightest, happiest chapter yet.',
+        'Even from afar, you are still the cutest part of my December.',
+        'Here is to 23 years of your gentle heart and effortless charm.',
+        'Some people are just naturally lovable — you are the proof, Dolly.',
+        'Wishing you a 23rd year filled with soft mornings and big smiles.',
+        'Every December feels warmer just knowing your birthday is here.',
+        'You make ordinary moments feel like scenes from a favorite movie.',
+        '23 years of making the world softer just by being in it.',
+        'Still admiring how effortlessly gorgeous your vibe always is.',
+        'May your 23rd birthday bring every sweet surprise you deserve.',
+        'The prettiest soul born on 23 December 2003.',
+        'Wishing you endless giggles, warm hugs, and fairy-tale days at 23.',
+        'You still carry a sparkle that nobody else can ever match.',
+        'Counting down to 23 with a heart full of the sweetest wishes.',
+        'May every wish you whisper at midnight come true twice as fast.',
+        'There is something so effortlessly adorable about your energy.',
+        '23 candles, a thousand smiles, and infinite good vibes for you.',
+        'Even on quiet days, thinking of your smile makes everything lighter.',
+        'Born to glow, meant to be cherished — happy almost-23, Dolly.',
+        'Your kindness is honestly one of the prettiest things about you.',
+        'May 23 treat your heart with all the softness it deserves.',
+        'Some memories with you still make me smile out of nowhere.',
+        'Here is to late-night laughs, dreamy skies, and a magical 23.',
+        'You have a way of turning simple days into golden memories.',
+        '23 Dec 2003 gave this world its sweetest winter star.',
+        'May your 23rd be wrapped in rose-gold moments and pure joy.',
+        'Still hoping you wake up every morning feeling deeply loved.',
+        'Your eyes always held a whole universe of warmth, Dolly.',
+        'Wishing you cozy nights, cute surprises, and dreams coming true.',
+        '23 is going to suit you so beautifully — just watch.',
+        'Some people stay in your heart simply because they are that rare.',
+        'May every song you love play at the exact right moment this year.',
+        'You deserve flowers for no reason and smiles every single day.',
+        'A little midnight magic waiting just for the birthday girl.',
+        '23 years of being effortlessly sweet, kind, and unforgettable.',
+        'May this new year of your life feel like a warm hug.',
+        'Every tick of this clock is another little wish sent to you.',
+        'You still deserve the moon, the stars, and everything in between.',
+        'Wishing you sunsets that match the glow of your smile.',
+        '23 December will always be my favorite date on the calendar.',
+        'May 23 bring you peace in your heart and sparkle in your eyes.',
+        'The sweetest December girl is almost turning 23.',
+        'You have always been so easy to adore, Dolly.',
+        'Here is to a year of happy tears, loud laughs, and soft days.',
+        'May life always hold you gently and spoil you with happiness.',
+        'Even a thousand miles away, my wishes for you stay this close.',
+        '23 looks like pure magic on someone with a heart like yours.',
+        'Never lose that cute little spark that makes you, you.',
+        'Wishing you coffee-warm mornings and starlit midnight talks.',
+        'Some stories stay sweet forever, just like my memories of you.',
+        'May every door you knock on at 23 open to something wonderful.',
+        'You bring a quiet kind of beauty everywhere you go.',
+        'Counting down to celebrate the loveliest 2003 soul.',
+        'May your 23rd year be full of love that feels safe and effortless.',
+        'Still cheering for every single dream you keep in your heart.',
+        'You deserve a birthday as radiant and warm as your smile.',
+        '23 years young, endlessly graceful, and impossible to forget.',
+        'May every little thing you hoped for quietly find its way to you.',
+        'Your warmth is the kind that stays even after winter arrives.',
+        'Wishing you a year where everything just clicks into place.',
+        'A tiny corner of the midnight sky glowing just for you, Dolly.',
+        'May your smile stay bright and your worries stay tiny at 23.',
+        'Born on 23 Dec 2003 — still shining brighter every single year.',
+        'Here is to new adventures, sweet memories, and endless peace.',
+        'You have the kind of charm that never ever fades away.',
+        'May midnight bring you the sweetest butterflies and biggest smile.',
+        'Still grateful for every golden laugh we ever shared.',
+        '23 is your year to bloom even brighter than before.',
+        'Wishing you days full of sunshine and nights full of calm.',
+        'Some people are like favorite melodies — always sweet to remember.',
+        'May every candle you blow out turn into a real-life blessing.',
+        'You deserve people who adore your gentle heart every day.',
+        'Almost 23 — and still as lovely as the very first day.',
+        'Wishing you soft rain, fairy lights, and the happiest heart.',
+        'May 23 December wrap you in warmth from the very first second.',
+        'Your presence always made everything feel a little more magical.',
+        'Here is to 23 — softer days, bigger dreams, and pure happiness.',
+        'May you always find a hundred little reasons to smile.',
+        'Still sending quiet prayers for your joy, health, and success.',
+        'The world has been a much prettier place since 23 Dec 2003.',
+        'Wishing you sweet surprises that make your whole face light up.',
+        'May your 23rd be your favorite chapter to look back on.',
+        'You carry a kindness that makes everyone around you feel lucky.',
+        'Counting the quiet moments until we celebrate you turning 23.',
+        'May your heart stay fearless, light, and endlessly hopeful.',
+        'Some people leave footprints of stardust wherever they walk.',
+        'Wishing you laughter so real you forget to check the time.',
+        'May 23 reward your sweet heart with everything beautiful.',
+        'Always wishing you clear skies, soft winds, and happy days.',
+        'Even from a distance, celebrating 23 Dec 2003 feels special.',
+        'May your dreams grow wings and fly higher than ever at 23.',
+        'You deserve all the love, warmth, and magic in the world.',
+        'A soft countdown for the sweetest December birthday girl.',
+        'May every ordinary day at 23 feel a little bit extraordinary.',
+        'Still smiling whenever a good song reminds me of you.',
+        'Here is to your 23rd — stay radiant, stay happy, stay you.',
+        'May the stars line up softly for you this midnight, Dolly.',
+        'Happy almost-23rd birthday, Dolly — may this year be pure magic.'
+      ];
+      for (let i = lines.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lines[i], lines[j]] = [lines[j], lines[i]];
+      }
+      let idx = 0;
+      whisperEl.textContent = lines[0];
+      setInterval(() => {
+        if (document.documentElement.dataset.page !== 'countdown') return;
+        whisperEl.classList.add('fading');
+        setTimeout(() => {
+          idx = (idx + 1) % lines.length;
+          whisperEl.textContent = lines[idx];
+          whisperEl.classList.remove('fading');
+        }, 550);
+      }, 4600);
+    }
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const spPlayer = document.getElementById('spPlayer');
+    const playBtn = document.getElementById('music-toggle');
+    const spElapsed = document.getElementById('spElapsed');
+    const spBarFill = document.getElementById('spBarFill');
+    const spLike = document.getElementById('spLike');
+    const totalSec = 143; // 2:23
+    let elapsed = 0;
+
+    if (spLike) {
+      spLike.addEventListener('click', () => {
+        const liked = spLike.getAttribute('aria-pressed') === 'true';
+        spLike.setAttribute('aria-pressed', String(!liked));
+        spLike.textContent = !liked ? '♥' : '♡';
+      });
+    }
+
+    if (playBtn && spPlayer) {
+      const syncState = () => {
+        const playing = playBtn.getAttribute('aria-pressed') === 'true';
+        spPlayer.classList.toggle('is-playing', playing);
+      };
+      const obs = new MutationObserver(syncState);
+      obs.observe(playBtn, { attributes: true, attributeFilter: ['aria-pressed'] });
+      syncState();
+
+      setInterval(() => {
+        if (playBtn.getAttribute('aria-pressed') === 'true') {
+          elapsed = (elapsed + 1) % totalSec;
+          const m = Math.floor(elapsed / 60);
+          const s = String(elapsed % 60).padStart(2, '0');
+          if (spElapsed) spElapsed.textContent = `${m}:${s}`;
+          if (spBarFill) spBarFill.style.width = `${(elapsed / totalSec) * 100}%`;
+        }
+      }, 1000);
+    }
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const openBtn = document.getElementById('open-arcade');
+    const overlay = document.getElementById('arcade-overlay');
+    const closeBtn = document.getElementById('arc-close');
+    const backBtn = document.getElementById('arc-back');
+    const headerTitle = document.getElementById('arc-header-title');
+    const picker = document.getElementById('arc-picker');
+    const stages = {
+      fly: document.getElementById('stage-fly'),
+      stack: document.getElementById('stage-stack')
+    };
+    const titles = { fly: 'Moonlight Fly', stack: 'Rose Stack' };
+
+    // Crisp Luxury Web Audio SFX Engine for Moonlight Fly & Rose Stack
+    const SFX = (() => {
+      let ctx = null;
+      const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      function getCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch {}
+        }
+        return ctx;
+      }
+      function tone(freq, dur, type, vol, slideTo, delay) {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + (delay || 0);
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol || 0.14, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      return {
+        tap() { tone(520, 0.07, 'sine', 0.09, 680); },
+        flap() {
+          tone(320, 0.09, 'sine', 0.12, 620);
+          tone(480, 0.06, 'triangle', 0.05, 780, 0.02);
+        },
+        score() {
+          tone(659.25, 0.14, 'sine', 0.13);
+          tone(987.77, 0.22, 'triangle', 0.11, null, 0.07);
+        },
+        stackDrop(lvl) {
+          const f = scale[lvl % scale.length];
+          tone(f, 0.16, 'triangle', 0.14);
+          tone(f * 2, 0.11, 'sine', 0.05, null, 0.01);
+        },
+        perfect(lvl) {
+          const f = scale[lvl % scale.length];
+          tone(f, 0.22, 'sine', 0.15);
+          tone(f * 1.5, 0.24, 'triangle', 0.11, null, 0.045);
+          tone(f * 2, 0.28, 'sine', 0.09, null, 0.09);
+        },
+        over() {
+          tone(330, 0.16, 'triangle', 0.13, 240);
+          tone(220, 0.26, 'sine', 0.12, 146, 0.11);
+        }
+      };
+    })();
+    let activeGame = null;
+    let flyRaf = 0, stackRaf = 0;
+
+    function stopLoops() {
+      cancelAnimationFrame(flyRaf);
+      cancelAnimationFrame(stackRaf);
+    }
+
+    function showPicker() {
+      stopLoops();
+      activeGame = null;
+      picker.hidden = false;
+      backBtn.hidden = true;
+      headerTitle.textContent = 'Midnight Arcade';
+      Object.values(stages).forEach(s => { if (s) s.hidden = true; });
+    }
+
+    function openGame(name) {
+      stopLoops();
+      activeGame = name;
+      picker.hidden = true;
+      backBtn.hidden = false;
+      headerTitle.textContent = titles[name] || 'Midnight Arcade';
+      Object.entries(stages).forEach(([k, el]) => { if (el) el.hidden = (k !== name); });
+      SFX.tap();
+      if (name === 'fly') initFly();
+      if (name === 'stack') initStack();
+    }
+
+    if (openBtn && overlay) {
+      openBtn.addEventListener('click', () => {
+        overlay.hidden = false;
+        showPicker();
+      });
+      closeBtn.addEventListener('click', () => {
+        stopLoops();
+        overlay.hidden = true;
+      });
+      backBtn.addEventListener('click', showPicker);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) { stopLoops(); overlay.hidden = true; }
+      });
+      picker.querySelectorAll('[data-game]').forEach(btn => {
+        btn.addEventListener('click', () => openGame(btn.dataset.game));
+      });
+    }
+
+    // ==================== GAME 1: MIDNIGHT 2048 ====================
+    const b2048 = document.getElementById('g2048-board');
+    const s2048 = document.getElementById('g2048-score');
+    const best2048El = document.getElementById('g2048-best');
+    const msg2048 = document.getElementById('g2048-msg');
+    let grid = [], score2048 = 0, best2048 = Number(localStorage.getItem('dolly_2048_best') || 0);
+
+    function spawn2048() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function render2048() {
+      b2048.innerHTML = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = grid[r][c];
+          const div = document.createElement('div');
+          div.className = 'g2048-cell';
+          if (v) { div.dataset.v = v; div.textContent = v; }
+          b2048.appendChild(div);
+        }
+      }
+      s2048.textContent = score2048;
+      if (score2048 > best2048) {
+        best2048 = score2048;
+        try { localStorage.setItem('dolly_2048_best', String(best2048)); } catch {}
+      }
+      best2048El.textContent = best2048;
+    }
+
+    function slideRow(row) {
+      let arr = row.filter(v => v);
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] === arr[i + 1]) {
+          arr[i] *= 2;
+          score2048 += arr[i];
+          arr[i + 1] = 0;
+        }
+      }
+      arr = arr.filter(v => v);
+      while (arr.length < 4) arr.push(0);
+      return arr;
+    }
+
+    function move2048(dir) {
+      if (activeGame !== 'g2048') return;
+      const prev = JSON.stringify(grid);
+      if (dir === 'left') {
+        for (let r = 0; r < 4; r++) grid[r] = slideRow(grid[r]);
+      } else if (dir === 'right') {
+        for (let r = 0; r < 4; r++) grid[r] = slideRow(grid[r].slice().reverse()).reverse();
+      } else if (dir === 'up') {
+        for (let c = 0; c < 4; c++) {
+          const col = slideRow([grid[0][c], grid[1][c], grid[2][c], grid[3][c]]);
+          for (let r = 0; r < 4; r++) grid[r][c] = col[r];
+        }
+      } else if (dir === 'down') {
+        for (let c = 0; c < 4; c++) {
+          const col = slideRow([grid[3][c], grid[2][c], grid[1][c], grid[0][c]]).reverse();
+          for (let r = 0; r < 4; r++) grid[r][c] = col[r];
+        }
+      }
+      if (JSON.stringify(grid) !== prev) {
+        spawn2048();
+        render2048();
+        if (!canMove2048()) msg2048.textContent = 'Game over — tap Restart to play again ✦';
+      }
+    }
+
+    function canMove2048() {
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        if (!grid[r][c]) return true;
+        if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+        if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+      }
+      return false;
+    }
+
+    function init2048() {
+      grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      score2048 = 0;
+      msg2048.textContent = 'Swipe anywhere on the grid (or use arrow keys)';
+      spawn2048(); spawn2048();
+      render2048();
+    }
+
+    document.getElementById('g2048-reset')?.addEventListener('click', init2048);
+    let sx = 0, sy = 0;
+    b2048?.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    b2048?.addEventListener('pointerup', e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+      else move2048(dy > 0 ? 'down' : 'up');
+    });
+    window.addEventListener('keydown', e => {
+      if (activeGame !== 'g2048' || overlay.hidden) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move2048('left'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move2048('right'); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); move2048('up'); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); move2048('down'); }
+    });
+
+    // ==================== GAME 2: MOONLIGHT FLY ====================
+    const flyCanvas = document.getElementById('fly-canvas');
+    const flyCtx = flyCanvas?.getContext('2d');
+    const flyScoreEl = document.getElementById('fly-score');
+    const flyBestEl = document.getElementById('fly-best');
+    const flyMsg = document.getElementById('fly-msg');
+    let flyBest = Number(localStorage.getItem('dolly_fly_best') || 0);
+    let flyState = null;
+
+    function initFly() {
+      cancelAnimationFrame(flyRaf);
+      flyState = {
+        y: 190, vy: 0, started: false, over: false, score: 0,
+        pipes: [], trail: [], frame: 0
+      };
+      flyScoreEl.textContent = '0';
+      flyBestEl.textContent = flyBest;
+      flyMsg.textContent = 'Tap canvas (or Space) to fly';
+      loopFly();
+    }
+
+    function flapFly() {
+      if (activeGame !== 'fly' || !flyState) return;
+      if (flyState.over) { initFly(); return; }
+      flyState.started = true;
+      flyState.vy = -5.6;
+      SFX.flap();
+    }
+
+    flyCanvas?.addEventListener('pointerdown', (e) => { e.preventDefault(); flapFly(); });
+    document.getElementById('fly-reset')?.addEventListener('click', initFly);
+    window.addEventListener('keydown', e => {
+      if (activeGame === 'fly' && !overlay.hidden && e.code === 'Space') { e.preventDefault(); flapFly(); }
+    });
+
+    function loopFly() {
+      if (activeGame !== 'fly' || !flyCtx) return;
+      const st = flyState, W = 320, H = 400;
+      const g = flyCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#090414'); g.addColorStop(1, '#1f0b24');
+      flyCtx.fillStyle = g;
+      flyCtx.fillRect(0, 0, W, H);
+
+      if (st.started && !st.over) {
+        st.frame++;
+        st.vy += 0.28;
+        st.y += st.vy;
+        st.trail.push({ x: 84, y: st.y, a: 0.7 });
+        if (st.trail.length > 14) st.trail.shift();
+
+        if (st.frame % 95 === 0) {
+          const gap = 114;
+          const topH = 52 + Math.random() * (H - gap - 104);
+          st.pipes.push({ x: W + 20, topH, gap, passed: false });
+        }
+
+        for (let i = st.pipes.length - 1; i >= 0; i--) {
+          const p = st.pipes[i];
+          p.x -= 2.25;
+          if (!p.passed && p.x + 42 < 84) {
+            p.passed = true;
+            st.score++;
+            SFX.score();
+            flyScoreEl.textContent = st.score;
+            if (st.score > flyBest) {
+              flyBest = st.score;
+              flyBestEl.textContent = flyBest;
+              try { localStorage.setItem('dolly_fly_best', String(flyBest)); } catch {}
+            }
+          }
+          // Collision
+          if (84 + 9 > p.x && 84 - 9 < p.x + 42) {
+            if (st.y - 9 < p.topH || st.y + 9 > p.topH + p.gap) st.over = true;
+          }
+          if (p.x < -50) st.pipes.splice(i, 1);
+        }
+        if (st.y < 10 || st.y > H - 10) st.over = true;
+        if (st.over) { SFX.over(); flyMsg.textContent = 'Game over — tap canvas to fly again ✦'; }
+      }
+
+      // Draw pillars
+      for (const p of st.pipes) {
+        const pg = flyCtx.createLinearGradient(p.x, 0, p.x + 42, 0);
+        pg.addColorStop(0, 'rgba(248, 172, 198, 0.28)');
+        pg.addColorStop(0.5, 'rgba(255, 218, 180, 0.45)');
+        pg.addColorStop(1, 'rgba(180, 74, 122, 0.3)');
+        flyCtx.fillStyle = pg;
+        flyCtx.strokeStyle = 'rgba(255, 224, 216, 0.45)';
+        flyCtx.lineWidth = 1;
+        flyCtx.fillRect(p.x, 0, 42, p.topH);
+        flyCtx.strokeRect(p.x, 0, 42, p.topH);
+        flyCtx.fillRect(p.x, p.topH + p.gap, 42, H - (p.topH + p.gap));
+        flyCtx.strokeRect(p.x, p.topH + p.gap, 42, H - (p.topH + p.gap));
+      }
+
+      // Draw trail
+      for (let i = 0; i < st.trail.length; i++) {
+        const t = st.trail[i];
+        t.x -= 2.2;
+        const r = (i / st.trail.length) * 6;
+        flyCtx.fillStyle = `rgba(255, 196, 214, ${(i / st.trail.length) * 0.45})`;
+        flyCtx.beginPath();
+        flyCtx.arc(t.x, t.y, r, 0, Math.PI * 2);
+        flyCtx.fill();
+      }
+
+      // Draw firefly star
+      const glow = flyCtx.createRadialGradient(84, st.y, 2, 84, st.y, 18);
+      glow.addColorStop(0, '#fff9f5');
+      glow.addColorStop(0.45, 'rgba(255, 190, 210, 0.85)');
+      glow.addColorStop(1, 'rgba(255, 150, 185, 0)');
+      flyCtx.fillStyle = glow;
+      flyCtx.beginPath();
+      flyCtx.arc(84, st.y, 18, 0, Math.PI * 2);
+      flyCtx.fill();
+      flyCtx.fillStyle = '#ffffff';
+      flyCtx.beginPath();
+      flyCtx.arc(84, st.y, 6, 0, Math.PI * 2);
+      flyCtx.fill();
+
+      if (!st.started) {
+        flyCtx.fillStyle = 'rgba(255, 240, 232, 0.85)';
+        flyCtx.font = 'italic 18px "Cormorant Garamond", Georgia, serif';
+        flyCtx.textAlign = 'center';
+        flyCtx.fillText('Tap to start flying ✦', W / 2, H / 2 - 40);
+      }
+      flyRaf = requestAnimationFrame(loopFly);
+    }
+
+    // ==================== GAME 3: ROSE STACK ====================
+    const stackCanvas = document.getElementById('stack-canvas');
+    const stackCtx = stackCanvas?.getContext('2d');
+    const stackScoreEl = document.getElementById('stack-score');
+    const stackBestEl = document.getElementById('stack-best');
+    const stackMsg = document.getElementById('stack-msg');
+    let stackBest = Number(localStorage.getItem('dolly_stack_best') || 0);
+    let stState = null;
+
+    function initStack() {
+      cancelAnimationFrame(stackRaf);
+      const base = { x: 90, w: 140, hue: 336 };
+      stState = {
+        blocks: [base],
+        cur: { x: 10, w: 140, dir: 1, speed: 2.6, hue: 344 },
+        score: 0, over: false, flash: 0
+      };
+      stackScoreEl.textContent = '0';
+      stackBestEl.textContent = stackBest;
+      stackMsg.textContent = 'Tap canvas to drop block perfectly';
+      loopStack();
+    }
+
+    function dropStack() {
+      if (activeGame !== 'stack' || !stState) return;
+      if (stState.over) { initStack(); return; }
+      const top = stState.blocks[stState.blocks.length - 1];
+      const cur = stState.cur;
+      const diff = cur.x - top.x;
+      let isPerfect = false;
+      if (Math.abs(diff) <= 5) {
+        // Perfect snap!
+        cur.x = top.x;
+        stState.flash = 1;
+        isPerfect = true;
+      } else {
+        const overlap = cur.w - Math.abs(diff);
+        if (overlap <= 0) {
+          stState.over = true;
+          SFX.over();
+          stackMsg.textContent = 'Tower fell — tap canvas to play again ✦';
+          return;
+        }
+        cur.w = overlap;
+        if (diff < 0) cur.x = top.x;
+      }
+      stState.blocks.push({ x: cur.x, w: cur.w, hue: cur.hue });
+      stState.score++;
+      if (isPerfect) SFX.perfect(stState.score); else SFX.stackDrop(stState.score);
+      stackScoreEl.textContent = stState.score;
+      if (stState.score > stackBest) {
+        stackBest = stState.score;
+        stackBestEl.textContent = stackBest;
+        try { localStorage.setItem('dolly_stack_best', String(stackBest)); } catch {}
+      }
+      const nextHue = (cur.hue + 9) % 360;
+      const nextSpeed = Math.min(6.2, 2.6 + stState.score * 0.14);
+      stState.cur = {
+        x: Math.random() > 0.5 ? 0 : 320 - cur.w,
+        w: cur.w,
+        dir: 1,
+        speed: nextSpeed,
+        hue: nextHue
+      };
+    }
+
+    stackCanvas?.addEventListener('pointerdown', (e) => { e.preventDefault(); dropStack(); });
+    document.getElementById('stack-reset')?.addEventListener('click', initStack);
+    window.addEventListener('keydown', e => {
+      if (activeGame === 'stack' && !overlay.hidden && e.code === 'Space') { e.preventDefault(); dropStack(); }
+    });
+
+    function loopStack() {
+      if (activeGame !== 'stack' || !stackCtx) return;
+      const st = stState, W = 320, H = 400, bh = 22;
+      const g = stackCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#090414'); g.addColorStop(1, '#200a22');
+      stackCtx.fillStyle = g;
+      stackCtx.fillRect(0, 0, W, H);
+
+      if (!st.over) {
+        st.cur.x += st.cur.dir * st.cur.speed;
+        if (st.cur.x <= 0) { st.cur.x = 0; st.cur.dir = 1; }
+        if (st.cur.x + st.cur.w >= W) { st.cur.x = W - st.cur.w; st.cur.dir = -1; }
+      }
+
+      const camOffset = Math.max(0, (st.blocks.length - 10) * bh);
+      const drawBlock = (b, idx) => {
+        const y = H - 36 - idx * bh + camOffset;
+        if (y > H + 30 || y < -30) return;
+        stackCtx.fillStyle = `hsl(${b.hue}, 62%, 64%)`;
+        stackCtx.fillRect(b.x, y, b.w, bh - 2);
+        stackCtx.fillStyle = 'rgba(255, 245, 240, 0.25)';
+        stackCtx.fillRect(b.x, y, b.w, 3);
+      };
+
+      st.blocks.forEach((b, i) => drawBlock(b, i));
+      if (!st.over) drawBlock(st.cur, st.blocks.length);
+
+      if (st.flash > 0) {
+        stackCtx.fillStyle = `rgba(255, 224, 180, ${st.flash * 0.22})`;
+        stackCtx.fillRect(0, 0, W, H);
+        st.flash -= 0.06;
+      }
+
+      stackRaf = requestAnimationFrame(loopStack);
+    }
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const pills = document.querySelectorAll('#bwSongPills .bw-pill');
+    const frame = document.getElementById('bwSpotifyFrame');
+    if (pills.length && frame) {
+      pills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pills.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          const trackId = btn.dataset.track;
+          frame.src = `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`;
+        });
+      });
+    }
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const MIX_SETS = [
+      {
+        name: 'Dolly\'s Special Favorites Mix',
+        sub: 'Dekh Lena · Bargad · Phir Bhi · Awara & More',
+        country: 'IN',
+        totalMin: 15,
+        queries: [
+          'Dekh Lena Tum Bin 2 Arijit Singh',
+          'bargad sufr Arpit Bala',
+          'Phir Bhi Tumko Chaahunga Arijit Singh Half Girlfriend',
+          'Toota Taara Stebin Ben',
+          'Awara Dabangg 3 Salman Ali',
+          'Awara Alone Altamash Faridi',
+          'Kesariya Dance Mix Brahmastra',
+          'Raabta Night in a Motel Agent Vinod',
+          'Tum Hi Ho Lofi',
+          'Agar Tum Saath Ho Lofi',
+          'Tum Se Hi Lofi',
+          'Shayad Reprise Love Aaj Kal',
+          'Apna Bana Le Lofi',
+          'Hawayein Lofi',
+          'Raataan Lambiyan Lofi',
+          'Tera Ban Jaunga Reprise Kabir Singh',
+          'Channa Mereya Unplugged',
+          'Kabira Encore Yeh Jawaani Hai Deewani',
+          'Pee Loon Remix',
+          'Tu Jaane Na Unplugged',
+          'Sunn Raha Hai Female Shreya Ghoshal',
+          'Kaun Tujhe Lofi',
+          'Zaalima Lofi',
+          'Tera Fitoor Arijit Singh',
+          'Khairiyat Lofi',
+          'Phir Bhi Tumko Chaahunga Lofi',
+          'O Maahi Dunki Arijit Singh',
+          'Ve Kamleya Rocky Aur Rani',
+          'Chaleya Jawan Arijit Singh',
+          'Heeriye Jasleen Royal Arijit Singh',
+          'Satranga Animal Arijit Singh'
+        ]
+      },
+      {
+        name: 'Midnight Indie & Soulful Love',
+        sub: 'Jo Tum Mere Ho · Baarishein · Khat · Finding Her · Dooron Dooron',
+        country: 'IN',
+        totalMin: 15,
+        queries: [
+          'Jo Tum Mere Ho Anuv Jain',
+          'Baarishein Anuv Jain',
+          'Khat Navjot Ahuja',
+          'Finding Her Kushagra',
+          'Dooron Dooron Paresh Pahuja',
+          'Arz Kiya Hai Anuv Jain',
+          'Jhol Maanu Annural Khalid',
+          'Pal Pal Afusic Talwiinder',
+          'Paaro Aditya Rikhari',
+          'Sahiba Aditya Rikhari',
+          'Samjho Na Aditya Rikhari',
+          'Husn Anuv Jain',
+          'Alag Aasmaan Anuv Jain',
+          'Gul Anuv Jain',
+          'Ishq Faheem Abdullah',
+          'Sajde Faheem Abdullah',
+          'Wishes Hasan Raheem Talwiinder',
+          'Bairan Banjaare',
+          'Barsaat Banjaare',
+          'Tu Hai Kahan AUR',
+          'Faasle Kaavish',
+          'Kasoor Prateek Kuhad',
+          'Cold Mess Prateek Kuhad',
+          'Choo Lo The Local Train',
+          'Iraaday Abdul Hannan',
+          'Akhiyaan Mitraz',
+          'Chaand Baaliyan Aditya A',
+          'Rakhlo Tum Chupaake Arpit Bala',
+          'Nahin Milta Bayaan',
+          'Kho Gaye Hum Kahan Jasleen Royal'
+        ]
+      },
+      {
+        name: 'English Lovable & Midnight Pop',
+        sub: 'Romantic English Non-Stop Mix',
+        country: 'US',
+        totalMin: 15,
+        queries: [
+          'Perfect Ed Sheeran',
+          'Die With A Smile Lady Gaga Bruno Mars',
+          'Lover Taylor Swift',
+          'Golden Hour JVKE',
+          'Until I Found You Stephen Sanchez',
+          'Night Changes One Direction',
+          'Dandelions Ruth B',
+          'Blue Yung Kai',
+          'Yellow Coldplay',
+          'A Thousand Years Christina Perri',
+          'All of Me John Legend',
+          'Thinking Out Loud Ed Sheeran',
+          'Say You Wont Let Go James Arthur',
+          'Photograph Ed Sheeran',
+          'Daylight Taylor Swift',
+          'Enchanted Taylor Swift',
+          'Love Story Taylor Swift',
+          'Rewrite The Stars Zac Efron Zendaya',
+          'I Wanna Be Yours Arctic Monkeys',
+          'Apocalypse Cigarettes After Sex',
+          'At My Worst Pink Sweats',
+          'Comethru Jeremy Zucker',
+          'Double Take Dhruv',
+          'Make You Mine PUBLIC',
+          'Glue Song beabadoobee',
+          'Falling Like The Stars James Arthur',
+          'Cant Help Falling in Love Elvis Presley',
+          'Sparks Coldplay',
+          'Love Me Like You Do Ellie Goulding',
+          'Birds of a Feather Billie Eilish'
+        ]
+      },
+      {
+        name: 'English Acoustic & Dreamy Love',
+        sub: 'Soft English Late-Night Vibes',
+        country: 'US',
+        totalMin: 15,
+        queries: [
+          'Those Eyes New West',
+          'Here With Me d4vd',
+          'Sweater Weather The Neighbourhood',
+          'Reflections The Neighbourhood',
+          'Sunsetz Cigarettes After Sex',
+          'Sweet Cigarettes After Sex',
+          'Sailor Song Gigi Perez',
+          'Snooze SZA',
+          'Best Part Daniel Caesar',
+          'Get You Daniel Caesar',
+          'Beyond Leon Bridges',
+          'Tenerife Sea Ed Sheeran',
+          'Iris Goo Goo Dolls',
+          'Fix You Coldplay',
+          'Something Just Like This Coldplay',
+          'Just The Way You Are Bruno Mars',
+          'Talking To The Moon Bruno Mars',
+          'Marry You Bruno Mars',
+          'Invisible String Taylor Swift',
+          'Cardigan Taylor Swift',
+          'August Taylor Swift',
+          'Wildest Dreams Taylor Swift',
+          'You Are In Love Taylor Swift',
+          'Ocean Eyes Billie Eilish',
+          'Line Without a Hook Ricky Montgomery'
+        ]
+      },
+      {
+        name: 'Arijit Lovable & Romantic Set',
+        sub: 'Non-Stop Arijit Mashup Flow',
+        country: 'IN',
+        totalMin: 15,
+        queries: [
+          'Raabta Arijit Singh Agent Vinod',
+          'Shayad Love Aaj Kal Arijit Singh',
+          'Hawayein Jab Harry Met Sejal',
+          'Apna Bana Le Bhediya',
+          'Chaleya Jawan',
+          'Ve Kamleya Arijit Singh',
+          'O Maahi Dunki',
+          'Zaalima Raees',
+          'Khairiyat Chhichhore',
+          'Agar Tum Saath Ho Tamasha',
+          'Tum Hi Ho Aashiqui 2',
+          'Satranga Animal',
+          'Pehle Bhi Main Animal',
+          'Pal Jalebi Arijit Singh',
+          'Qaafirana Kedarnath',
+          'Tujhe Kitna Chahne Lage',
+          'Subhanallah Yeh Jawaani Hai Deewani',
+          'Mast Magan 2 States',
+          'Gerua Dilwale',
+          'Janam Janam Dilwale',
+          'Samjhawan Humpty Sharma',
+          'Sooraj Dooba Hain Roy',
+          'Nashe Si Chadh Gayi',
+          'Ilahi Yeh Jawaani Hai Deewani',
+          'Humdard Ek Villain'
+        ]
+      },
+      {
+        name: 'Hindi Lovable & Soft Unplugged',
+        sub: 'Sweet Acoustic & Evergreen Love',
+        country: 'IN',
+        totalMin: 15,
+        queries: [
+          'Pehla Pyaar Kabir Singh',
+          'Kaise Hua Kabir Singh',
+          'Mere Sohneya Kabir Singh',
+          'Ranjha Shershaah',
+          'Tum Se Hi Jab We Met',
+          'Pee Loon Once Upon a Time in Mumbaai',
+          'Mehrama Love Aaj Kal',
+          'Banjaara Ek Villain',
+          'Galliyan Unplugged',
+          'Humnava Mere Jubin Nautiyal',
+          'Raanjhanaa A R Rahman',
+          'Kaun Tujhe M S Dhoni',
+          'Jeene Laga Hoon Atif Aslam',
+          'Tera Hone Laga Hoon Atif Aslam',
+          'Bolna Kapoor and Sons',
+          'Enna Sona OK Jaanu',
+          'Nazm Nazm Bareilly Ki Barfi',
+          'Dil Diyan Gallan Tiger Zinda Hai',
+          'Tere Sang Yaara Rustom',
+          'Tu Hi Haqeeqat Tum Mile',
+          'Khuda Jaane Bachna Ae Haseeno',
+          'Pehli Nazar Mein Atif Aslam',
+          'Tu Chahiye Bajrangi Bhaijaan',
+          'Mast Nazron Se Jubin Nautiyal',
+          'Ishq Wala Love Student of the Year'
+        ]
+      },
+      {
+        name: 'Hindi & English Love Party Mix',
+        sub: 'Upbeat Romantic Crossover Energy',
+        country: 'IN',
+        totalMin: 12,
+        queries: [
+          'Kesariya Dance Mix',
+          'Raabta Night in a Motel',
+          'Pee Loon Remix',
+          'Sooraj Dooba Hain Arijit Singh',
+          'Chaleya Jawan',
+          'Heeriye Jasleen Royal',
+          'Raataan Lambiyan Shershaah',
+          'Levitating Dua Lipa',
+          'Blinding Lights The Weeknd',
+          'Starboy The Weeknd',
+          'Shape of You Ed Sheeran',
+          'Senorita Shawn Mendes Camila Cabello',
+          'Cheap Thrills Sia',
+          'Ghungroo War',
+          'Makhna Drive',
+          'Kala Chashma',
+          'Badtameez Dil',
+          'Subhanallah Yeh Jawaani Hai Deewani',
+          'Dil Chori Sonu Ke Titu Ki Sweety',
+          'Tera Yaar Hoon Main'
+        ]
+      },
+      {
+        name: 'Insta Viral · Romantic Reels',
+        sub: 'Trending Hindi Love & Heartfelt Reels',
+        country: 'IN',
+        totalMin: 12,
+        queries: [
+          'Husn Anuv Jain',
+          'Ishq Faheem Abdullah',
+          'Sajni Laapataa Ladies Arijit Singh',
+          'O Maahi Dunki Arijit Singh',
+          'Ve Kamleya Arijit Singh',
+          'Apna Bana Le Bhediya Arijit Singh',
+          'Tere Vaaste Zara Hatke Zara Bachke',
+          'Akhiyaan Gulaab Mitraz',
+          'Pehle Bhi Main Animal Vishal Mishra',
+          'Satranga Animal Arijit Singh',
+          'Tu Hai Kahan AUR',
+          'Raanjhan Do Patti Sachet Parampara',
+          'Sahiba Jasleen Royal',
+          'Jhol Maanu Annural Khalid',
+          'Kahani Suno 2.0 Kaifi Khalil',
+          'Paro Aditya Rikhari',
+          'Samjho Na Aditya Rikhari',
+          'Aaj Se Teri Arijit Singh Padman',
+          'Maine Khud Ko Mustafa Zahid',
+          'Tera Fitoor Arijit Singh',
+          'Kesariya Brahmastra Arijit Singh',
+          'Ranjha Shershaah'
+        ]
+      },
+      {
+        name: 'Insta Viral · Punjabi & Chill Drive',
+        sub: 'Viral Punjabi Smooth Vibes & Late Drives',
+        country: 'IN',
+        totalMin: 12,
+        queries: [
+          'Softly Karan Aujla',
+          'Admiring You Karan Aujla',
+          'Wavy Karan Aujla',
+          'On Top Karan Aujla',
+          '52 Bars Karan Aujla',
+          'Obsessed Riar Saab',
+          'Cheques Shubh',
+          'One Love Shubh',
+          'King Shit Shubh',
+          'Still Rollin Shubh',
+          'Lover Diljit Dosanjh',
+          'Hass Hass Diljit Dosanjh Sia',
+          'Naina Crew Diljit Dosanjh',
+          'Kinni Kinni Diljit Dosanjh',
+          'With You AP Dhillon',
+          'Excuses AP Dhillon',
+          'Insane AP Dhillon',
+          'Summer High AP Dhillon',
+          'Brown Munde AP Dhillon',
+          '295 Sidhu Moose Wala',
+          'Aam Jahe Munde Parmish Verma',
+          'Tauba Tauba Karan Aujla'
+        ]
+      },
+      {
+        name: 'Insta Viral · English Reels & Aesthetic',
+        sub: 'Global Trending Reels & Dreamy Hooks',
+        country: 'US',
+        totalMin: 12,
+        queries: [
+          'Die With A Smile Lady Gaga Bruno Mars',
+          'Birds of a Feather Billie Eilish',
+          'Blue Yung Kai',
+          'End of Beginning Djo',
+          'Beautiful Things Benson Boone',
+          'Espresso Sabrina Carpenter',
+          'Until I Found You Stephen Sanchez',
+          'Dandelions Ruth B',
+          'Night Changes One Direction',
+          'I Wanna Be Yours Arctic Monkeys',
+          'Sweater Weather The Neighbourhood',
+          'Apocalypse Cigarettes After Sex',
+          'Those Eyes New West',
+          'Golden Hour JVKE',
+          'Line Without a Hook Ricky Montgomery',
+          'Daylight David Kushner',
+          'Heat Waves Glass Animals',
+          'Snowman Sia',
+          'Cruel Summer Taylor Swift',
+          'Love Story Taylor Swift',
+          "Don't Let Me Down The Chainsmokers Daya",
+          'Perfect Ed Sheeran'
+        ]
+      },
+      {
+        name: 'Insta Viral · Midnight Indie & Aesthetic',
+        sub: 'Soulful Lo-Fi, Indie & Late-Night Reels',
+        country: 'IN',
+        totalMin: 11,
+        queries: [
+          'Co2 Prateek Kuhad',
+          'Kasoor Prateek Kuhad',
+          'Afsos Anuv Jain AP Dhillon',
+          'Gul Anuv Jain',
+          'Alag Aasmaan Anuv Jain',
+          'Mazaak Anuv Jain',
+          'Choo Lo The Local Train',
+          'Aaoge Tum Kabhi The Local Train',
+          'Faasle Aditya Rikhari',
+          'Teri Yaad Aditya Rikhari',
+          'Iraaday Abdul Hannan',
+          'Bikhra Abdul Hannan',
+          'Kun Faya Kun AR Rahman',
+          'Tum Tak Raanjhanaa Javed Ali',
+          'Nadaan Parindey Mohit Chauhan',
+          'Tose Naina Arijit Singh',
+          'Iktara Wake Up Sid',
+          'Shayad Love Aaj Kal Arijit Singh',
+          'Khairiyat Chhichhore Arijit Singh',
+          'Agar Tum Saath Ho Alka Yagnik Arijit Singh'
+        ]
+      }
+    ];
+
+    const bar = document.getElementById('bmBar');
+    const coverEl = document.getElementById('bmCover');
+    const titleEl = document.getElementById('bmTitle');
+    const artistEl = document.getElementById('bmArtist');
+    const timeEl = document.getElementById('bmTime');
+    const playBtn = document.getElementById('bmPlay');
+    const prevBtn = document.getElementById('bmPrev');
+    const nextBtn = document.getElementById('bmNext');
+    const fillEl = document.getElementById('bmProgressFill');
+    const drawer = document.getElementById('bmDrawer');
+    const listToggle = document.getElementById('bmListToggle');
+    const drawerClose = document.getElementById('bmDrawerClose');
+    const listEl = document.getElementById('bmList');
+    if (!bar || !playBtn) return;
+
+    // Dual-deck HTML5 Audio for smooth 2.8s DJ crossfade between tracks!
+    const decks = [new Audio(), new Audio()];
+    decks.forEach(d => { d.preload = 'auto'; });
+    let activeDeck = 0;
+
+    const trackCache = new Map();
+    let mixIdx = 0;
+    let songIdx = 0;
+    let isPlaying = false;
+    let isCrossfading = false;
+    let mixElapsedSec = 0;
+    let lastTickMs = 0;
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function jsonpLookup(term, country) {
+      return new Promise((resolve, reject) => {
+        const cb = '__djCb_' + Math.random().toString(36).slice(2);
+        const sc = document.createElement('script');
+        const t = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 6000);
+        function cleanup() { clearTimeout(t); delete window[cb]; sc.remove(); }
+        window[cb] = (d) => { cleanup(); resolve(d); };
+        sc.onerror = () => { cleanup(); reject(new Error('err')); };
+        sc.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=${country || 'IN'}&limit=3&callback=${cb}`;
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function fetchTrack(query, country) {
+      const ctry = country || 'IN';
+      const key = `${ctry}:${query}`;
+      if (trackCache.has(key)) return trackCache.get(key);
+      let data = null;
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&country=${ctry}&limit=3`);
+        if (res.ok) data = await res.json();
+      } catch {
+        try { data = await jsonpLookup(query, ctry); } catch {}
+      }
+      const m = data && Array.isArray(data.results) ? data.results.find(r => r.previewUrl) : null;
+      const out = m
+        ? { url: m.previewUrl, name: m.trackName, art: (m.artworkUrl100 || '').replace('100x100', '200x200') }
+        : { url: '', name: '', art: '' };
+      trackCache.set(key, out);
+      return out;
+    }
+
+    function renderDrawer() {
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      MIX_SETS.forEach((set, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bm-item' + (i === mixIdx ? ' active' : '');
+        btn.innerHTML = `<span class="bm-item-main"><strong>${set.name}</strong><small>${set.sub}</small></span><span class="bm-item-tag"><span class="bm-item-badge">${set.totalMin} MIN</span>${i === mixIdx ? '♪' : ''}</span>`;
+        btn.addEventListener('click', () => {
+          drawer.hidden = true;
+          startMix(i, 0);
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateUI(nowTrackName, artUrl) {
+      const set = MIX_SETS[mixIdx];
+      titleEl.textContent = set.name;
+      artistEl.textContent = nowTrackName
+        ? `Mixing: ${nowTrackName} · Tap for mixes`
+        : `${set.sub} · Tap for playlists`;
+      if (artUrl) {
+        coverEl.style.backgroundImage = `url("${artUrl}")`;
+        coverEl.classList.add('has-art');
+      }
+      const totalSec = set.totalMin * 60;
+      if (timeEl) timeEl.textContent = `${fmtTime(mixElapsedSec)} / ${fmtTime(totalSec)}`;
+      if (fillEl) fillEl.style.width = `${Math.min(100, (mixElapsedSec / totalSec) * 100)}%`;
+      renderDrawer();
+    }
+
+    function setPlayingUI(playing) {
+      isPlaying = playing;
+      playBtn.setAttribute('aria-pressed', String(playing));
+      bar.classList.toggle('is-playing', playing);
+      if (playing) lastTickMs = performance.now();
+    }
+
+    async function prefetchNext(mIdx, sIdx) {
+      const set = MIX_SETS[mIdx];
+      const nextQ = set.queries[(sIdx + 1) % set.queries.length];
+      fetchTrack(nextQ, set.country);
+    }
+
+    async function crossfadeTo(nextSongIdx) {
+      if (isCrossfading) return;
+      isCrossfading = true;
+      const set = MIX_SETS[mixIdx];
+      songIdx = (nextSongIdx + set.queries.length) % set.queries.length;
+
+      let track = await fetchTrack(set.queries[songIdx], set.country);
+      let tries = 0;
+      while (!track.url && tries < 5) {
+        songIdx = (songIdx + 1) % set.queries.length;
+        track = await fetchTrack(set.queries[songIdx], set.country);
+        tries++;
+      }
+      if (!track.url) { isCrossfading = false; return; }
+
+      const outDeck = decks[activeDeck];
+      const inIdx = 1 - activeDeck;
+      const inDeck = decks[inIdx];
+
+      inDeck.src = track.url;
+      inDeck.volume = 0.05;
+      try {
+        await inDeck.play();
+      } catch {
+        isCrossfading = false;
+        setPlayingUI(false);
+        return;
+      }
+
+      activeDeck = inIdx;
+      updateUI(track.name, track.art);
+      setPlayingUI(true);
+      prefetchNext(mixIdx, songIdx);
+
+      // Smooth 2.4s DJ crossfade
+      const steps = 24;
+      let step = 0;
+      const fadeTimer = setInterval(() => {
+        step++;
+        const ratio = step / steps;
+        try {
+          inDeck.volume = Math.min(1, ratio);
+          outDeck.volume = Math.max(0, 1 - ratio);
+        } catch {}
+        if (step >= steps) {
+          clearInterval(fadeTimer);
+          outDeck.pause();
+          outDeck.currentTime = 0;
+          isCrossfading = false;
+        }
+      }, 100);
+    }
+
+    async function startMix(newMixIdx, startSongIdx) {
+      decks.forEach(d => { d.pause(); d.currentTime = 0; });
+      isCrossfading = false;
+      mixIdx = (newMixIdx + MIX_SETS.length) % MIX_SETS.length;
+      songIdx = startSongIdx || 0;
+      mixElapsedSec = 0;
+      updateUI('Loading mix…', '');
+      await crossfadeTo(songIdx);
+    }
+
+    playBtn.addEventListener('click', async () => {
+      const cur = decks[activeDeck];
+      if (isPlaying) {
+        decks.forEach(d => d.pause());
+        setPlayingUI(false);
+      } else {
+        if (cur.src) {
+          try {
+            cur.volume = 1;
+            await cur.play();
+            setPlayingUI(true);
+          } catch {
+            startMix(mixIdx, songIdx);
+          }
+        } else {
+          startMix(mixIdx, songIdx);
+        }
+      }
+    });
+
+    prevBtn?.addEventListener('click', () => crossfadeTo(songIdx - 1));
+    nextBtn?.addEventListener('click', () => crossfadeTo(songIdx + 1));
+
+    // Continuous DJ monitor: triggers smooth crossfade 3s before current clip ends + updates 15-min mix timer!
+    setInterval(() => {
+      if (!isPlaying) return;
+      const now = performance.now();
+      const dt = (now - lastTickMs) / 1000;
+      lastTickMs = now;
+      const totalSec = MIX_SETS[mixIdx].totalMin * 60;
+      mixElapsedSec = (mixElapsedSec + dt) % totalSec;
+      if (timeEl) timeEl.textContent = `${fmtTime(mixElapsedSec)} / ${fmtTime(totalSec)}`;
+      if (fillEl) fillEl.style.width = `${Math.min(100, (mixElapsedSec / totalSec) * 100)}%`;
+
+      const cur = decks[activeDeck];
+      if (!isCrossfading && cur.duration && cur.currentTime >= cur.duration - 2.8) {
+        crossfadeTo(songIdx + 1);
+      }
+    }, 350);
+
+    decks.forEach((d, idx) => {
+      d.addEventListener('ended', () => {
+        if (idx === activeDeck && isPlaying && !isCrossfading) {
+          crossfadeTo(songIdx + 1);
+        }
+      });
+    });
+
+    listToggle?.addEventListener('click', () => { drawer.hidden = !drawer.hidden; });
+    drawerClose?.addEventListener('click', () => { drawer.hidden = true; });
+    document.addEventListener('click', (e) => {
+      if (!drawer.hidden && !e.target.closest('#bmDock')) drawer.hidden = true;
+    });
+
+    // Init UI & prefetch first cover art
+    updateUI('', '');
+    fetchTrack(MIX_SETS[0].queries[0], MIX_SETS[0].country).then(t => { if (t.art) updateUI('', t.art); });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const orbBtn = document.getElementById('moonOrbBtn');
+    const stage = document.getElementById('orbIconStage');
+    const glow = document.getElementById('orbGlow');
+    if (!orbBtn || !stage) return;
+
+    const ICONS = [
+      {
+        name: 'Crescent Moon',
+        glow: 'radial-gradient(circle, rgba(255,214,224,0.24) 0%, rgba(232,134,168,0.09) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8f0"/><stop offset="55%" stop-color="#f9c8d8"/><stop offset="100%" stop-color="#e8b27c"/></linearGradient></defs><g transform="translate(6, 2)"><path d="M66 24 A34 34 0 1 0 94 74 A26 26 0 1 1 66 24 Z" fill="url(#igMoon)"/><path d="M73 45 L75.5 51.5 L82 54 L75.5 56.5 L73 63 L70.5 56.5 L64 54 L70.5 51.5 Z" fill="#fff6e8"/><circle cx="84" cy="39" r="1.8" fill="#ffd9a0"/></g></svg>`
+      },
+      {
+        name: 'Golden Sun',
+        glow: 'radial-gradient(circle, rgba(255,216,130,0.32) 0%, rgba(246,162,102,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="igSun" cx="45%" cy="40%" r="60%"><stop offset="0%" stop-color="#fffbe8"/><stop offset="55%" stop-color="#ffd98a"/><stop offset="100%" stop-color="#e89a6c"/></radialGradient></defs><g stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" opacity="0.85"><line x1="60" y1="14" x2="60" y2="26"/><line x1="60" y1="94" x2="60" y2="106"/><line x1="14" y1="60" x2="26" y2="60"/><line x1="94" y1="60" x2="106" y2="60"/><line x1="27" y1="27" x2="36" y2="36"/><line x1="84" y1="84" x2="93" y2="93"/><line x1="93" y1="27" x2="84" y2="36"/><line x1="36" y1="84" x2="27" y2="93"/></g><circle cx="60" cy="60" r="24" fill="url(#igSun)"/></svg>`
+      },
+      {
+        name: 'Blooming Rose',
+        glow: 'radial-gradient(circle, rgba(255,148,184,0.3) 0%, rgba(204,66,118,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffdce8"/><stop offset="50%" stop-color="#f48fb1"/><stop offset="100%" stop-color="#b83b6e"/></linearGradient></defs><path d="M60 88 C42 84 32 68 36 52 C40 38 52 34 60 38 C68 34 80 38 84 52 C88 68 78 84 60 88 Z" fill="url(#igRose)" opacity="0.9"/><path d="M60 76 C49 73 44 62 47 52 C50 44 58 43 60 47 C62 43 70 44 73 52 C76 62 71 73 60 76 Z" fill="#ffd6e5" opacity="0.65"/><path d="M60 66 C55 64 53 58 56 54 C59 50 64 52 64 57 C64 62 60 64 58 61" fill="none" stroke="#fff5f8" stroke-width="2.2" stroke-linecap="round"/><path d="M60 88 L60 105 M60 96 C52 94 48 90 46 86 M60 98 C68 96 72 92 74 88" stroke="#9be2c8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/></svg>`
+      },
+      {
+        name: 'Celestial Star',
+        glow: 'radial-gradient(circle, rgba(255,240,204,0.32) 0%, rgba(248,182,210,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffe4b8"/><stop offset="100%" stop-color="#f7a8c4"/></linearGradient></defs><path d="M60 16 L68 48 L100 56 L68 64 L60 96 L52 64 L20 56 L52 48 Z" fill="url(#igStar)"/><path d="M88 26 L90.5 32.5 L97 35 L90.5 37.5 L88 44 L85.5 37.5 L79 35 L85.5 32.5 Z" fill="#fff7e8" opacity="0.9"/><circle cx="34" cy="84" r="2.6" fill="#ffc4d6" opacity="0.85"/></svg>`
+      },
+      {
+        name: 'Dreamy Butterfly',
+        glow: 'radial-gradient(circle, rgba(244,174,218,0.28) 0%, rgba(168,128,255,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igBfly" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0f6"/><stop offset="50%" stop-color="#f5a2c6"/><stop offset="100%" stop-color="#c994f8"/></linearGradient></defs><path d="M58 58 C46 32 22 30 24 52 C26 66 42 68 56 62 Z" fill="url(#igBfly)" opacity="0.92"/><path d="M62 58 C74 32 98 30 96 52 C94 66 78 68 64 62 Z" fill="url(#igBfly)" opacity="0.92"/><path d="M57 64 C42 66 30 78 38 90 C46 98 56 84 59 70 Z" fill="url(#igBfly)" opacity="0.78"/><path d="M63 64 C78 66 90 78 82 90 C74 98 64 84 61 70 Z" fill="url(#igBfly)" opacity="0.78"/><rect x="58.5" y="46" width="3" height="28" rx="1.5" fill="#fff7ee"/><path d="M59 47 C55 38 50 36 47 37 M61 47 C65 38 70 36 73 37" stroke="#ffe4d6" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        name: 'Glowing Heart',
+        glow: 'radial-gradient(circle, rgba(255,134,174,0.32) 0%, rgba(255,196,158,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igHeart" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe4ee"/><stop offset="48%" stop-color="#ff8eb4"/><stop offset="100%" stop-color="#e89a78"/></linearGradient></defs><path d="M60 94 C60 94 24 72 24 47 C24 34 34 26 45 26 C52 26 57 30 60 35 C63 30 68 26 75 26 C86 26 96 34 96 47 C96 72 60 94 60 94 Z" fill="url(#igHeart)"/><path d="M38 44 C38 38 43 34 48 34" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.65"/></svg>`
+      },
+      {
+        name: 'Ringed Planet',
+        glow: 'radial-gradient(circle, rgba(212,174,255,0.28) 0%, rgba(255,184,206,0.12) 55%, transparent 75%)',
+        svg: `<svg viewBox="0 0 120 120"><defs><linearGradient id="igPlan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4e6"/><stop offset="55%" stop-color="#f5b2cc"/><stop offset="100%" stop-color="#9e76d8"/></linearGradient></defs><circle cx="60" cy="60" r="24" fill="url(#igPlan)"/><ellipse cx="60" cy="60" rx="44" ry="13" transform="rotate(-22 60 60)" fill="none" stroke="#ffe4c4" stroke-width="2.6" opacity="0.88"/><circle cx="92" cy="34" r="2.4" fill="#fff4df"/></svg>`
+      }
+    ];
+
+    let iconIdx = 0;
+    function renderIcon(i) {
+      const item = ICONS[i];
+      stage.innerHTML = item.svg;
+      if (glow) glow.style.background = item.glow;
+    }
+    renderIcon(0);
+
+    orbBtn.addEventListener('click', () => {
+      // Ripple ring
+      const rip = document.createElement('span');
+      rip.className = 'orb-ripple';
+      orbBtn.appendChild(rip);
+      setTimeout(() => rip.remove(), 980);
+
+      // Burst of delicate sparkles
+      for (let i = 0; i < 10; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'orb-spark';
+        const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+        const dist = 56 + Math.random() * 42;
+        sp.style.setProperty('--sx', `${Math.cos(ang) * dist}px`);
+        sp.style.setProperty('--sy', `${Math.sin(ang) * dist}px`);
+        orbBtn.appendChild(sp);
+        setTimeout(() => sp.remove(), 920);
+      }
+
+      // Smooth morph to next cute icon (Moon -> Sun -> Rose -> Star -> Butterfly -> Heart -> Planet)
+      stage.classList.add('morphing');
+      setTimeout(() => {
+        iconIdx = (iconIdx + 1) % ICONS.length;
+        renderIcon(iconIdx);
+        stage.classList.remove('morphing');
+      }, 210);
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const THEMES = [
+      { id: 'aurora',     label: 'Emerald Aurora' },
+      { id: 'ivory-gold', label: 'White & Gold' },
+      { id: 'pure-white', label: 'Pure White' },
+      { id: 'noir-pearl', label: 'White & Black' }
+    ];
+    let idx = 0;
+    let isShuffling = false;
+    const nameEl = document.getElementById('swipeThemeName');
+
+    // Create luminous sweep veil once
+    const veil = document.createElement('div');
+    veil.className = 'theme-veil-sweep';
+    veil.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veil);
+
+    function applyTheme(newIdx, dir) {
+      idx = (newIdx + THEMES.length) % THEMES.length;
+      const t = THEMES[idx];
+
+      // Initial load (no shuffle animation)
+      if (!dir) {
+        document.documentElement.dataset.countdownTheme = t.id;
+        if (nameEl) nameEl.textContent = t.label;
+        return;
+      }
+
+      if (isShuffling) return;
+      isShuffling = true;
+      const cls = dir > 0 ? 'theme-shuffling-left' : 'theme-shuffling-right';
+      const veilCls = dir > 0 ? 'sweep-left' : 'sweep-right';
+
+      document.documentElement.classList.remove('theme-shuffling-left', 'theme-shuffling-right');
+      veil.classList.remove('sweep-left', 'sweep-right');
+      void document.documentElement.offsetWidth; // restart animation cleanly
+
+      document.documentElement.classList.add(cls);
+      veil.classList.add(veilCls);
+
+      // Swap theme palette smoothly at the exact mid-shuffle crest
+      setTimeout(() => {
+        document.documentElement.dataset.countdownTheme = t.id;
+        if (nameEl) nameEl.textContent = t.label;
+      }, 230);
+
+      // Clean up animation classes after everything settles back smoothly
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-shuffling-left', 'theme-shuffling-right');
+        veil.classList.remove('sweep-left', 'sweep-right');
+        isShuffling = false;
+      }, 880);
+    }
+
+    // Initialize default Emerald Aurora theme
+    applyTheme(0, 0);
+
+    // Effortless mobile horizontal swipe detection anywhere on countdown screen (even across center orb!)
+    let startX = 0, startY = 0, tracking = false, lastSwipeMs = 0;
+    function shouldIgnore(target) {
+      return !!(target && target.closest('#bmDock, #arcade-overlay, .stage-preview-nav, #open-arcade, input'));
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      if (document.documentElement.dataset.page !== 'countdown') return;
+      if (e.touches.length !== 1 || shouldIgnore(e.target)) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (!tracking || document.documentElement.dataset.page !== 'countdown') return;
+      tracking = false;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 0.85) {
+        lastSwipeMs = Date.now();
+        applyTheme(dx < 0 ? idx + 1 : idx - 1, dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Prevent orb click right after a horizontal swipe across the moon orb
+    document.addEventListener('click', (e) => {
+      if (Date.now() - lastSwipeMs < 320 && e.target.closest('#moonOrbBtn')) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    }, true);
+
+    // Also let tapping the bottom hint cycle smoothly
+    document.getElementById('swipeMoodHint')?.addEventListener('click', () => {
+      applyTheme(idx + 1, 1);
+    });
+
+    // Mouse drag support for desktop testing too
+    let mDown = false, mX = 0, mY = 0;
+    document.addEventListener('mousedown', (e) => {
+      if (document.documentElement.dataset.page !== 'countdown' || shouldIgnore(e.target)) return;
+      mDown = true; mX = e.clientX; mY = e.clientY;
+    });
+    document.addEventListener('mouseup', (e) => {
+      if (!mDown) return;
+      mDown = false;
+      const dx = e.clientX - mX;
+      const dy = e.clientY - mY;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        applyTheme(dx < 0 ? idx + 1 : idx - 1, dx < 0 ? 1 : -1);
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'dolly-next-page') return;
+      const page = ev.data.page || 'portrait';
+      if (typeof window.__dollySwitchPreviewStage === 'function') {
+        window.__dollySwitchPreviewStage(page);
+      } else {
+        const suffix = document.documentElement.dataset.stagePreview === 'true' ? '&previewStages=1' : '';
+        window.location.href = '?page=' + encodeURIComponent(page) + suffix;
+      }
+    });
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const unlockAt = Number(document.documentElement.dataset.unlockAt || Date.parse('2026-12-23T00:00:00'));
+    document.addEventListener('click', (e) => {
+      if (Date.now() < unlockAt) {
+        const navEl = e.target.closest('[data-next-page], .stage-preview-link');
+        if (navEl) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    }, true);
   })();
   </script>
 </body>

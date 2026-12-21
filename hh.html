@@ -49,7 +49,7 @@
       padding: 10px 16px;
       border: 1px solid rgba(255, 190, 220, 0.24);
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(12, 5, 10, 0.82), rgba(0, 0, 0, 0.55));
+      background: linear-gradient(135deg, rgba(30, 12, 24, 0.68), rgba(0, 0, 0, 0.3));
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 0 18px rgba(255, 105, 180,  0.06);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -69,7 +69,7 @@
       display: flex;
       gap: 18px;
       font-size: 11px;
-      background: linear-gradient(135deg, rgba(10, 4, 8, 0.88), rgba(0, 0, 0, 0.75));
+      background: linear-gradient(135deg, rgba(20, 10, 18, 0.78), rgba(0, 0, 0, 0.58));
       padding: 10px 18px;
       border-radius: 999px;
       border: 1px solid rgba(255, 190, 220, 0.18);
@@ -96,21 +96,231 @@
       text-shadow: 0 0 10px rgba(94, 234, 212, 0.8);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
       .hud-top-left {
-        top: 16px;
-        left: 16px;
+        top: 66px;
+        left: 14px;
+        padding: 8px 13px;
+        font-size: 12px;
       }
-
       .hud-bottom {
-        bottom: 16px;
-        gap: 12px;
-        padding: 9px 14px;
+        bottom: 74px;
+        gap: 10px;
+        padding: 8px 13px;
         font-size: 10px;
+        max-width: calc(100vw - 24px);
       }
-
     }
 
+
+    /* ==========================================
+       TWO-GIFT PICKER & CINEMATIC BOUQUET STAGE
+       ========================================== */
+    .gift-chooser {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px 90px;
+      background: radial-gradient(circle at 50% 42%, rgba(28, 10, 22, 0.88), rgba(0, 0, 0, 0.96));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+    .gift-chooser.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .gift-kicker {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f9b8d4;
+      margin-bottom: 8px;
+    }
+    .gift-heading {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 6vw, 2.3rem);
+      font-weight: 600;
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 22px;
+      text-shadow: 0 0 24px rgba(255, 160, 200, 0.35);
+    }
+    .gift-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: min(500px, 100%);
+    }
+    .gift-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 20px 14px 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 204, 224, 0.24);
+      background: linear-gradient(160deg, rgba(36, 12, 24, 0.85), rgba(10, 6, 12, 0.92));
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .gift-card:active { transform: scale(0.96); }
+    .gift-card.gift-crimson {
+      border-color: rgba(255, 190, 96, 0.38);
+      box-shadow: 0 12px 34px rgba(210, 56, 40, 0.22);
+    }
+    .gift-card.gift-pink {
+      border-color: rgba(124, 212, 255, 0.38);
+      box-shadow: 0 12px 34px rgba(236, 94, 168, 0.22);
+    }
+    .gift-orb {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .gift-crimson .gift-orb {
+      background: radial-gradient(circle, rgba(255, 204, 86, 0.45), rgba(214, 34, 68, 0.32) 60%, transparent 100%);
+      box-shadow: 0 0 26px rgba(255, 166, 66, 0.42);
+    }
+    .gift-pink .gift-orb {
+      background: radial-gradient(circle, rgba(112, 214, 255, 0.42), rgba(255, 108, 178, 0.32) 60%, transparent 100%);
+      box-shadow: 0 0 26px rgba(255, 124, 192, 0.42);
+    }
+    .gift-card strong {
+      font-family: Georgia, serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #fff6fa;
+    }
+    .gift-card small {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: rgba(255, 232, 242, 0.68);
+    }
+    .gift-pill {
+      margin-top: 4px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .gift-crimson .gift-pill {
+      background: linear-gradient(135deg, #ffbe55, #e63956);
+      color: #160508;
+    }
+    .gift-pink .gift-pill {
+      background: linear-gradient(135deg, #ff8ac4, #6ed4ff);
+      color: #120612;
+    }
+
+    /* Full-Screen Gift Animation Canvas */
+    .gift-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .gift-stage.is-active {
+      opacity: 1;
+      pointer-events: none;
+    }
+    .gift-stage.is-active .gift-stage-bar {
+      pointer-events: auto;
+    }
+    .gift-stage-bar {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      gap: 10px;
+    }
+    .gift-stage-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 204, 224, 0.28);
+      background: rgba(14, 6, 14, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffe8f2;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gift-stage-btn.is-next {
+      background: linear-gradient(135deg, #ff7eb3, #ffb86c);
+      color: #16050d;
+      border-color: rgba(255, 224, 238, 0.55);
+      box-shadow: 0 6px 22px rgba(255, 118, 178, 0.35);
+    }
+    .gift-chooser-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .music-pill {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 194, 224, 0.28);
+      background: rgba(14, 5, 14, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffe8f3;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+    .music-pill:active { transform: scale(0.95); }
+    .music-pill.is-needs-tap {
+      border-color: rgba(255, 170, 210, 0.65);
+      box-shadow: 0 0 18px rgba(255, 92, 168, 0.35);
+    }
+    @media (max-width: 640px) {
+      .music-pill {
+        top: 66px;
+        right: 14px;
+        padding: 7px 12px;
+        font-size: 10.5px;
+      }
+    }
   </style>
 
   <script type="importmap">
@@ -129,14 +339,47 @@
   <div class="hud-top-left">
     <span>Dolly</span><span aria-hidden="true"> ✦</span>
   </div>
+  <button class="music-pill is-needs-tap" id="celebMusicBtn" type="button" aria-label="Toggle celebration music">♫ Tap for Music</button>
 
-  <div class="hud-bottom">
-    <div class="stage-dot" data-jump="0">• bud</div>
-    <div class="stage-dot" data-jump="4.5">• stem</div>
+<div class="stage-dot" data-jump="4.5">• stem</div>
     <div class="stage-dot" data-jump="6.5">• bloom</div>
     <div class="stage-dot" data-jump="11.0">• macro</div>
+    <div class="stage-dot" data-jump="19.0">• wishes</div>
+    <div class="stage-dot" id="openGiftsDot">• gifts</div>
   </div>
 
+
+
+  <div class="gift-chooser" id="giftChooser" aria-hidden="true">
+    <div class="gift-kicker">A Special Choice For Dolly ✦</div>
+    <h2 class="gift-heading">Which bouquet do you want?</h2>
+    <div class="gift-cards">
+      <button class="gift-card gift-crimson" id="pickGift1" type="button">
+        <div class="gift-orb">✨</div>
+        <strong>Crimson &amp; Gold</strong>
+        <small>Two sparks collide into golden-rimmed crimson lilies &amp; velvet roses</small>
+        <span class="gift-pill">Want This ✦</span>
+      </button>
+      <button class="gift-card gift-pink" id="pickGift2" type="button">
+        <div class="gift-orb">🦋</div>
+        <strong>Pink Lilies &amp; Morpho</strong>
+        <small>Blush-pink lily bouquet blooming with a glowing blue butterfly</small>
+        <span class="gift-pill">Want This ✦</span>
+      </button>
+    </div>
+    <div class="gift-chooser-actions">
+      <button class="gift-stage-btn" id="chooserReplayBtn" type="button">↻ Replay</button>
+      <button class="gift-stage-btn is-next" id="chooserNextBtn" type="button">Next Page →</button>
+    </div>
+  </div>
+
+  <div class="gift-stage" id="giftStage" aria-hidden="true">
+    <div class="gift-stage-bar">
+      <button class="gift-stage-btn" id="giftBackBtn" type="button">← Other Gift</button>
+      <button class="gift-stage-btn" id="giftReplayBtn" type="button">↻ Replay</button>
+      <button class="gift-stage-btn is-next" id="giftNextBtn" type="button">Next Page →</button>
+    </div>
+  </div>
 
   <script type="module">
     import * as THREE from 'three';
@@ -147,29 +390,30 @@
     // ==========================================
     const PHRASE_TEXT = "Happy Birthday Dolly";
     const ENDING_MESSAGES = [
-      ["Happy Birthday", "Dolly"],
-      ["Wishing you endless", "happiness and joy"],
-      ["May all your dreams", "come true"],
-      ["Keep smiling and", "keep shining"],
-      ["May your year be", "full of love"],
-      ["You deserve the", "very best"],
-      ["Stay wonderful,", "Dolly"],
-      ["Sending you a big hug", "Dolly"],
-      ["Celebrate big!", "With love"]
+      ["Happy 23rd Birthday", "Dolly"],
+      ["23 December 2003 —", "the day magic began"],
+      ["May your smile never", "lose its quiet glow"],
+      ["Every dream in your", "heart deserves to bloom"],
+      ["Stay soft, stay bright,", "stay endlessly you"],
+      ["May 23 bring you peace,", "warmth & soft skies"],
+      ["Some people stay special", "in every season"],
+      ["Here’s to your prettiest", "chapter yet, Dolly"],
+      ["Happy Birthday, always", "wishing you the best"]
     ];
     const TEXT_SEQUENCE_START = 19.0;
-    const TEXT_HOLD_DURATION = 3.2;
+    const TEXT_HOLD_DURATION = 5.2;
     const TEXT_SEQUENCE_END = TEXT_SEQUENCE_START + ENDING_MESSAGES.length * TEXT_HOLD_DURATION;
     const LOOP_DURATION = TEXT_SEQUENCE_END + 4.0;
-    const TOTAL_INSTANCES = 22000;
+    const TOTAL_INSTANCES = 26000;
 
     // ==========================================
     // 1. SCENE, CAMERA & RENDERER SETUP
     // ==========================================
     const container = document.getElementById('webgl-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x01030a);
-    scene.fog = new THREE.FogExp2(0x000000, 0.018);
+    scene.background = new THREE.Color(0x000000);
+    const initAsp = window.innerWidth / Math.max(1, window.innerHeight);
+    scene.fog = new THREE.FogExp2(0x000000, initAsp < 0.85 ? 0.008 : 0.018);
 
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -192,7 +436,7 @@
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.minDistance = 0.6;
-    controls.maxDistance = 16;
+    controls.maxDistance = 34;
 
     let userInteracting = false;
     let lastInteractionTime = -999;
@@ -258,15 +502,15 @@
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      let fontSize = 168;
-      ctx.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`;
+      let fontSize = 148;
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif`;
       const maxLineWidth = Math.max(...lines.map((line) => ctx.measureText(line).width));
-      if (maxLineWidth > 1460) {
-        fontSize *= 1460 / maxLineWidth;
+      if (maxLineWidth > 1420) {
+        fontSize *= 1420 / maxLineWidth;
       }
-      ctx.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`;
-      ctx.fillText(lines[0], 800, 150);
-      ctx.fillText(lines[1], 800, 360);
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif`;
+      ctx.fillText(lines[0], 800, 145);
+      ctx.fillText(lines[1], 800, 355);
 
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       const samples = [];
@@ -297,14 +541,14 @@
     const particles = [];
     const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~137.508 deg
 
-    // Color palette matching the rose video
-    const cDeepRose   = new THREE.Color('#8a0b42');
-    const cMidPink    = new THREE.Color('#e11d74');
-    const cBrightPink = new THREE.Color('#ff3b8d');
-    const cSoftWhite  = new THREE.Color('#ff9ec7');
-    const cPureWhite  = new THREE.Color('#ffd6e8');
+    // Vivid Luminous Bright Pink Rose Palette (pops against Pure Jet Black)
+    const cDeepRose   = new THREE.Color('#e60067');
+    const cMidPink    = new THREE.Color('#ff2e93');
+    const cBrightPink = new THREE.Color('#ff6eb8');
+    const cSoftWhite  = new THREE.Color('#ffc4e3');
+    const cPureWhite  = new THREE.Color('#ffffff');
 
-    const cStemDark   = new THREE.Color('#15803d');
+    const cStemDark   = new THREE.Color('#16a34a');
     const cStemMid    = new THREE.Color('#22c55e');
     const cStemLight  = new THREE.Color('#86efac');
 
@@ -331,8 +575,8 @@
     }
 
     // A) Generate 38 layered petals (~19,400 phrase instances)
-    const NUM_PETALS = 38;
-    const PETAL_INSTANCES = 19400;
+    const NUM_PETALS = 46;
+    const PETAL_INSTANCES = 23200;
     const perPetal = Math.floor(PETAL_INSTANCES / NUM_PETALS);
 
     for (let p = 0; p < NUM_PETALS; p++) {
@@ -465,7 +709,7 @@
     // ==========================================
     // 4. INSTANCED MESH SETUP (1 DRAW CALL)
     // ==========================================
-    const quadGeo = new THREE.PlaneGeometry(1.0, 0.24);
+    const quadGeo = new THREE.PlaneGeometry(1.38, 0.34);
     const quadMat = new THREE.MeshBasicMaterial({
       map: phraseTexture,
       transparent: true,
@@ -485,6 +729,203 @@
     const roseGroup = new THREE.Group();
     roseGroup.add(instancedRose);
     scene.add(roseGroup);
+
+    // ==========================================
+    // 4B. 5,000 FLOCKING WHITE BIRDS -> BOLD 3D PARTICLE WISHES (ZERO DOM TEXT)
+    // ==========================================
+    const BIRD_COUNT = 6500;
+    const birdWishTargets = ENDING_MESSAGES.map((lines) =>
+      createBirthdayTextTargets(lines, BIRD_COUNT)
+    );
+
+    const birdGeo = new THREE.BufferGeometry();
+    const birdVerts = new Float32Array([
+      // Left wing
+      0.0, 0.0,  0.07,   -0.22, 0.06, -0.05,   0.0, 0.0, -0.08,
+      // Right wing
+      0.0, 0.0,  0.07,    0.0,  0.0,  -0.08,   0.22, 0.06, -0.05
+    ]);
+    birdGeo.setAttribute('position', new THREE.BufferAttribute(birdVerts, 3));
+    birdGeo.computeVertexNormals();
+
+    const birdMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: false,
+      depthWrite: true,
+      side: THREE.DoubleSide
+    });
+
+    const birdMesh = new THREE.InstancedMesh(birdGeo, birdMat, BIRD_COUNT);
+    birdMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    birdMesh.frustumCulled = false;
+    birdMesh.visible = false;
+
+    const birdData = [];
+    const cWhite = new THREE.Color('#ffffff');
+    for (let i = 0; i < BIRD_COUNT; i++) {
+      birdMesh.setColorAt(i, cWhite);
+      birdData.push({
+        stream: i % 3,
+        phase: (i / BIRD_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.35,
+        speed: 0.58 + Math.random() * 0.42,
+        spreadX: (Math.random() - 0.5) * 3.6,
+        spreadY: (Math.random() - 0.5) * 2.2,
+        spreadZ: (Math.random() - 0.5) * 2.8,
+        flapSpeed: 9.0 + Math.random() * 4.5,
+        flapPhase: Math.random() * Math.PI * 2,
+        scale: 0.48 + Math.random() * 0.38
+      });
+    }
+    birdMesh.instanceColor.needsUpdate = true;
+    scene.add(birdMesh);
+
+    const birdDummy = new THREE.Object3D();
+    const birdCurrPos = new THREE.Vector3();
+
+    // Helper: compute 3D flight position for 9 distinct signature transitions (0..8)
+    function evalWishTransitionPos(style, t, b, i, spanX, spanY, out) {
+      const frac = i / BIRD_COUNT;
+      const a = frac * Math.PI * 2;
+      if (style === 0) {
+        // 0: Full-Screen Flocking Bird River (from Flower -> Wish 1)
+        const riverT = t * b.speed + b.phase;
+        const streamOffset = (b.stream - 1) * 1.7;
+        const fx = Math.sin(riverT * 0.85 + b.stream * 2.1) * spanX + b.spreadX * 0.65;
+        const fy = Math.sin(riverT * 1.35 + fx * 0.28) * (spanY * 0.58) + streamOffset * 0.6 + b.spreadY * 0.55;
+        const fz = Math.cos(riverT * 0.95 + b.stream * 1.7) * 3.0 + b.spreadZ * 0.5;
+        out.set(fx, fy, fz);
+      } else if (style === 1) {
+        // 1: 3D Galaxy Spiral Vortex
+        const arm = (i % 3) * (Math.PI * 2 / 3);
+        const r = 0.7 + Math.pow((frac * 7.31) % 1, 0.7) * (Math.min(spanX, spanY) * 0.98);
+        const ang = arm + r * 1.05 - t * 2.15 + b.phase * 0.35;
+        out.set(
+          Math.cos(ang) * r * (spanX / Math.max(spanX, spanY) * 1.15),
+          Math.sin(ang) * r * (spanY / Math.max(spanX, spanY) * 1.15),
+          Math.sin(ang * 2.0 + t) * 2.2 + b.spreadZ * 0.4
+        );
+      } else if (style === 2) {
+        // 2: Giant 3D Heart Burst across the whole screen
+        const ht = a + t * 0.65;
+        const pulse = 1.0 + 0.12 * Math.sin(t * 5.2);
+        const hs = Math.min(spanX, spanY) * 0.058 * pulse;
+        const hx = 16 * Math.pow(Math.sin(ht), 3) * hs;
+        const hy = (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) * hs;
+        const jitter = 0.55 + ((i * 19) % 100) / 140;
+        out.set(hx * jitter + b.spreadX * 0.25, hy * jitter + 0.35 + b.spreadY * 0.25, Math.sin(ht * 3.0 + t * 2.0) * 1.9);
+      } else if (style === 3) {
+        // 3: Supernova Shockwave Ring expanding to screen edges
+        const ringR = (0.55 + 0.45 * Math.sin(t * 2.4 + b.stream * 1.4)) * Math.max(spanX, spanY) * 0.92;
+        const ang = a + t * 0.9;
+        out.set(
+          Math.cos(ang) * ringR * 0.95 + b.spreadX * 0.35,
+          Math.sin(ang) * ringR * 0.95 + b.spreadY * 0.35,
+          Math.cos(a * 4.0 + t * 3.0) * 2.6
+        );
+      } else if (style === 4) {
+        // 4: Double Helix 3D Ribbon across full screen
+        const strand = (i % 2 === 0) ? 1 : -1;
+        const u = ((frac * 2.0 + t * 0.32) % 2.0) - 1.0;
+        const x = u * spanX * 1.08;
+        const twist = u * 7.5 + t * 3.0;
+        const rad = spanY * 0.34;
+        out.set(x, Math.sin(twist) * rad * strand + b.spreadY * 0.25, Math.cos(twist) * rad * strand + b.spreadZ * 0.35);
+      } else if (style === 5) {
+        // 5: Diagonal Shooting Meteor / Stardust Cascade
+        const fall = ((frac * 13.7 + t * 0.62 * b.speed) % 1.0);
+        const lane = ((i * 37) % 1000) / 1000 * 2.0 - 1.0;
+        const x = lane * spanX * 1.05 + (0.5 - fall) * spanX * 0.65;
+        const y = (0.5 - fall) * spanY * 2.15;
+        const z = Math.sin(fall * 6.28 + b.phase) * 2.4;
+        out.set(x, y, z);
+      } else if (style === 6) {
+        // 6: 3D Warp-Speed Starfield Tunnel
+        const tunnelR = 1.6 + ((i * 29) % 100) / 100 * (Math.min(spanX, spanY) * 0.95);
+        const ang = a + t * 1.3;
+        const depth = (((frac * 11.3 + t * 0.85) % 1.0) * 2.0 - 1.0) * 6.5;
+        out.set(Math.cos(ang) * tunnelR, Math.sin(ang) * tunnelR, depth);
+      } else if (style === 7) {
+        // 7: Wind-Swept Full-Screen Infinity Loop (Figure-8)
+        const lt = a + t * 1.45 * (0.7 + 0.3 * (b.stream / 2));
+        const denom = 1.0 + Math.sin(lt) * Math.sin(lt);
+        const lx = (Math.cos(lt) / denom) * spanX * 1.15;
+        const ly = (Math.sin(lt) * Math.cos(lt) / denom) * spanY * 1.35;
+        out.set(lx + b.spreadX * 0.4, ly + b.spreadY * 0.4, Math.sin(lt * 2.0) * 2.5);
+      } else {
+        // 8: Rising Shimmering Firefly Whirlwind Tornado
+        const hNorm = ((frac * 5.7 + t * 0.38) % 1.0);
+        const y = (hNorm - 0.5) * spanY * 1.95;
+        const funnelR = (0.45 + hNorm * 1.15) * Math.min(spanX, spanY) * 0.72;
+        const ang = hNorm * 14.0 + t * 2.8 + b.phase;
+        out.set(Math.cos(ang) * funnelR, y, Math.sin(ang) * funnelR);
+      }
+    }
+
+    const _posNow = new THREE.Vector3();
+    const _posPrev = new THREE.Vector3();
+
+    function updateFlockingBirdsWishes(t, msgIdx, localT) {
+      const targets = birdWishTargets[msgIdx];
+      const isMobile = window.innerWidth < 640;
+      const flockSpanX = isMobile ? 6.4 : 10.5;
+      const flockSpanY = isMobile ? 6.8 : 4.2;
+      const boldDotScale = isMobile ? 0.16 : 0.12;
+
+      // Incoming transition matches previous wish's outgoing transition (seamless zero-jump!)
+      // Outgoing transition uses msgIdx + 1 so EVERY wish breaks apart with a DIFFERENT animation!
+      const inStyle = msgIdx % 9;
+      const outStyle = (msgIdx + 1) % 9;
+      const isOutgoing = localT >= 3.2;
+      const activeStyle = isOutgoing ? outStyle : inStyle;
+
+      for (let i = 0; i < BIRD_COUNT; i++) {
+        const b = birdData[i];
+        const tp = targets[i];
+        const nx = THREE.MathUtils.clamp((tp.x + 3.6) / 7.2, 0.0, 1.0);
+
+        evalWishTransitionPos(activeStyle, t, b, i, flockSpanX, flockSpanY, _posNow);
+        evalWishTransitionPos(activeStyle, t - 0.04, b, i, flockSpanX, flockSpanY, _posPrev);
+
+        let formFactor = 0.0;
+        if (localT < 1.15) {
+          formFactor = 0.0;
+        } else if (localT < 2.20) {
+          const raw = THREE.MathUtils.clamp((localT - 1.15 - nx * 0.25) / 0.80, 0.0, 1.0);
+          formFactor = raw * raw * (3.0 - 2.0 * raw);
+        } else if (localT < 4.10) {
+          formFactor = 1.0;
+        } else {
+          const raw = THREE.MathUtils.clamp((localT - 4.10 - nx * 0.25) / 0.78, 0.0, 1.0);
+          formFactor = 1.0 - (raw * raw * (3.0 - 2.0 * raw));
+        }
+
+        birdCurrPos.set(
+          THREE.MathUtils.lerp(_posNow.x, tp.x, formFactor),
+          THREE.MathUtils.lerp(_posNow.y, tp.y, formFactor),
+          THREE.MathUtils.lerp(_posNow.z, tp.z, formFactor)
+        );
+        birdDummy.position.copy(birdCurrPos);
+
+        if (formFactor < 0.94) {
+          birdDummy.lookAt(
+            birdCurrPos.x + (_posNow.x - _posPrev.x),
+            birdCurrPos.y + (_posNow.y - _posPrev.y),
+            birdCurrPos.z + (_posNow.z - _posPrev.z)
+          );
+          const flap = Math.sin(t * b.flapSpeed + b.flapPhase);
+          const sc = THREE.MathUtils.lerp(b.scale, boldDotScale, formFactor);
+          birdDummy.scale.set(sc, sc * (0.45 + Math.abs(flap) * 0.95), sc);
+        } else {
+          birdDummy.rotation.set(Math.PI * 0.5, 0, 0);
+          birdDummy.scale.set(boldDotScale, boldDotScale, boldDotScale);
+        }
+
+        birdDummy.updateMatrix();
+        birdMesh.setMatrixAt(i, birdDummy.matrix);
+      }
+      birdMesh.instanceMatrix.needsUpdate = true;
+    }
+
 
     const FIREWORK_BURST_COUNT = 8;
     const SPARKS_PER_BURST = 64;
@@ -552,7 +993,7 @@
     });
     backgroundFireworks.instanceColor.needsUpdate = true;
     scene.add(camera);
-    camera.add(backgroundFireworks);
+    backgroundFireworks.visible = false;
 
     // ==========================================
     // 5. 2D GLITCH SCANLINE OVERLAY
@@ -614,8 +1055,14 @@
 
     stageDots.forEach(dot => {
       dot.addEventListener('click', () => {
+        if (dot.dataset.jump === undefined) return;
+        activeGiftMode = 0;
+        if (typeof giftChooser !== 'undefined' && giftChooser) giftChooser.classList.remove('is-open');
+        if (typeof giftStage !== 'undefined' && giftStage) giftStage.classList.remove('is-active');
         const targetT = parseFloat(dot.dataset.jump);
-        timeOffset = targetT - (clock.getElapsedTime() % LOOP_DURATION);
+        if (!Number.isNaN(targetT)) {
+          timeOffset = targetT - (clock.getElapsedTime() % LOOP_DURATION);
+        }
       });
     });
 
@@ -685,8 +1132,10 @@
         stageDots[1].classList.add('stem-active');
       } else if (t < 11.0) {
         stageDots[2].classList.add('active');
-      } else {
+      } else if (t < TEXT_SEQUENCE_START) {
         stageDots[3].classList.add('active');
+      } else if (stageDots[4]) {
+        stageDots[4].classList.add('active');
       }
     }
 
@@ -710,6 +1159,10 @@
 
     function animate() {
       requestAnimationFrame(animate);
+      if (activeGiftMode !== 0) {
+        renderActiveGift3D();
+        return;
+      }
 
       const rawElapsed = clock.getElapsedTime() + timeOffset;
       const t = ((rawElapsed % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
@@ -732,11 +1185,31 @@
       const messageTransition = smoothstep(0, 0.75, messageLocalTime);
       setTextLook(textProgress > 0.02);
 
-      updateFireworks(rawElapsed, macroFactor, textProgress > 0.02);
-      renderGlitchStreaks(Math.min(1, scatter * 1.15));
+      // Fireworks removed per user request
+      renderGlitchStreaks(t >= TEXT_SEQUENCE_START ? 0 : Math.min(1, scatter * 1.15));
 
+      const roseFlyOut = smoothstep(16.9, 19.25, t);
+      const inWishes = t >= TEXT_SEQUENCE_START;
+      const showRose = t < TEXT_SEQUENCE_START + 0.35;
+      instancedRose.visible = showRose;
+      birdMesh.visible = inWishes;
+      const chooserIsOpen = giftChooser && giftChooser.classList.contains('is-open');
+      if (!chooserIsOpen && typeof switchSceneMusic === 'function') {
+        const desiredKey = inWishes ? 'wishes' : 'rose';
+        if (currentSceneTrack !== desiredKey) switchSceneMusic(desiredKey);
+      }
+      if (inWishes) {
+        updateFlockingBirdsWishes(rawElapsed, messageIndex, messageLocalTime);
+        if (!giftShownOnce && t >= TEXT_SEQUENCE_END - 0.35) {
+          giftShownOnce = true;
+          openGiftChooser();
+        }
+      }
       const eps = 0.015;
-      for (let i = 0; i < TOTAL_INSTANCES; i++) {
+      const isMobFly = window.innerWidth < 640;
+      const flySpanX = isMobFly ? 6.8 : 11.2;
+      const flySpanY = isMobFly ? 7.2 : 5.4;
+      for (let i = 0; showRose && i < TOTAL_INSTANCES; i++) {
         const p = particles[i];
 
         const localScatter = THREE.MathUtils.clamp(
@@ -780,21 +1253,38 @@
           pCenter.z += p.glitchOffset.z * easedScatter;
         }
 
-        rotMatrix.makeBasis(vTangent, vBitangent, vNormal);
-        dummy.position.copy(pCenter);
-        dummy.quaternion.setFromRotationMatrix(rotMatrix);
-        if (textProgress > 0) {
-          dummy.quaternion.slerp(textQuaternion, textProgress);
+        // Flower petals lift off & fly across the ENTIRE screen before morphing into Wish 1!
+        let flyFade = 1.0;
+        if (roseFlyOut > 0.001) {
+          const localFly = THREE.MathUtils.clamp((roseFlyOut - p.revealOrder * 0.28) / 0.72, 0, 1);
+          const fEase = localFly * localFly * (3.0 - 2.0 * localFly);
+          const ang = p.revealOrder * 31.415 + t * 1.45;
+          const dirX = Math.cos(ang) * flySpanX * (0.45 + 0.65 * ((i % 17) / 16));
+          const dirY = Math.sin(ang * 1.3 + p.petalIndex * 0.4) * flySpanY * 0.85 + localFly * 1.4;
+          const dirZ = Math.sin(ang * 0.9) * 4.2;
+          pCenter.x += dirX * fEase;
+          pCenter.y += dirY * fEase;
+          pCenter.z += dirZ * fEase;
+          dummy.position.copy(pCenter);
+          dummy.rotation.set(
+            ang * fEase * 1.4,
+            ang * fEase * 1.1,
+            Math.sin(t * 9.0 + i) * 0.6 * fEase
+          );
+          flyFade = Math.max(0.0, 1.0 - Math.max(0.0, (localFly - 0.62) / 0.38));
+        } else {
+          rotMatrix.makeBasis(vTangent, vBitangent, vNormal);
+          dummy.position.copy(pCenter);
+          dummy.quaternion.setFromRotationMatrix(rotMatrix);
         }
 
-        const roseScale = p.scale * (1.0 - easedScatter * 0.45);
-        const s = THREE.MathUtils.lerp(roseScale, 0.0135, textProgress);
-        dummy.scale.set(s, THREE.MathUtils.lerp(s, s * 4.16, textProgress), s);
+        const roseScale = p.scale * (1.0 - easedScatter * 0.45) * flyFade;
+        dummy.scale.set(roseScale, roseScale, roseScale);
         dummy.updateMatrix();
 
         instancedRose.setMatrixAt(i, dummy.matrix);
       }
-      instancedRose.instanceMatrix.needsUpdate = true;
+      if (showRose) instancedRose.instanceMatrix.needsUpdate = true;
 
       roseGroup.rotation.y = THREE.MathUtils.lerp(t * 0.26, 0, textProgress);
       roseGroup.position.y = THREE.MathUtils.lerp(Math.sin(t * 1.1) * 0.06 + 0.45, 0, textProgress);
@@ -811,9 +1301,14 @@
           0.2,
           textProgress
         );
+        const asp = Math.max(0.32, window.innerWidth / Math.max(1, window.innerHeight));
+        const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const textCamZ = Math.max(9.5, 3.6 / (halfTan * asp * 0.86));
+        const roseCamScale = asp < 0.85 ? Math.min(1.48, 0.86 / asp) : 1.0;
+
         const camZ = THREE.MathUtils.lerp(
-          THREE.MathUtils.lerp(8.8 - bloom * 0.9, 1.55, macroFactor),
-          9.5,
+          THREE.MathUtils.lerp((8.8 - bloom * 0.9) * roseCamScale, 1.55 * (asp < 0.85 ? 1.2 : 1.0), macroFactor),
+          textCamZ,
           textProgress
         );
 
@@ -832,10 +1327,1348 @@
     }
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const aspR = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.aspect = aspR;
       camera.updateProjectionMatrix();
+      scene.fog.density = aspR < 0.85 ? 0.008 : 0.018;
       renderer.setSize(window.innerWidth, window.innerHeight);
+      if (typeof giftCamera !== 'undefined') {
+        giftCamera.aspect = aspR;
+        giftCamera.updateProjectionMatrix();
+      }
       resizeGlitch();
+    });
+
+
+    // ==========================================
+    // 7. TWO-GIFT CHOOSER & REALISTIC 3D WEBGL BOUQUET SCENES
+    // ==========================================
+    const giftChooser = document.getElementById('giftChooser');
+    const giftStage = document.getElementById('giftStage');
+    let giftShownOnce = false;
+    let activeGiftMode = 0; // 1 = Crimson & Gold Sparks Bouquet, 2 = Pink Lilies & Blue Morpho
+    let giftStartTime = 0;
+
+    const giftCamera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 120);
+    giftCamera.position.set(0, 0.4, 8.2);
+
+    // Deterministic seeded PRNG so both 3D bouquets are lush, balanced & consistent
+    function makeRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // Helper: create an orthonormal basis (right, up, forward) for a given 3D direction
+    function basisFromDir(dir) {
+      const fwd = dir.clone().normalize();
+      const ref = Math.abs(fwd.y) > 0.92 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3().crossVectors(ref, fwd).normalize();
+      const up = new THREE.Vector3().crossVectors(fwd, right).normalize();
+      return { right, up, fwd };
+    }
+
+    // ---------------------------------------------------------
+    // GIFT 1 SCENE: Two Sparks -> Golden Vortex -> Crimson-Gold Lilies & Velvet Roses (190210.mp4)
+    // ---------------------------------------------------------
+    let gift1Scene = null;
+    let gift1Mat = null;
+    let gift1GlowMat = null;
+    let gift1Group = null;
+
+    function buildGift1Scene() {
+      const sc = new THREE.Scene();
+      sc.background = new THREE.Color(0x000000);
+      const grp = new THREE.Group();
+      sc.add(grp);
+
+      const rng = makeRng(190210);
+      const solidPos = [], solidCol = [], solidSz = [], solidSeed = [];
+      const glowPos = [], glowCol = [], glowSz = [], glowSeed = [], glowKind = [];
+
+      const pushSolid = (x, y, z, r, g, b, sz) => {
+        solidPos.push(x, y, z);
+        solidCol.push(r, g, b);
+        solidSz.push(sz);
+        solidSeed.push(rng());
+      };
+      const pushGlow = (x, y, z, r, g, b, sz, kind) => {
+        glowPos.push(x, y, z);
+        glowCol.push(r, g, b);
+        glowSz.push(sz);
+        glowSeed.push(rng());
+        glowKind.push(kind); // 0=bouquet rim/stamen, 1=sparkA/vortex, 2=sparkB/vortex
+      };
+
+      // A) Bundled green stems & purple-magenta satin ribbon wrap
+      for (let s = 0; s < 26; s++) {
+        const ang = (s / 26) * Math.PI * 2 + rng() * 0.2;
+        const radTop = 0.25 + rng() * 0.55;
+        const radBot = 0.14 + rng() * 0.22;
+        for (let k = 0; k < 110; k++) {
+          const u = k / 109;
+          const y = -2.45 + u * 2.75;
+          const waist = 1.0 - 0.58 * Math.exp(-Math.pow((y + 1.15) / 0.55, 2));
+          const rad = (radBot * (1 - u) + radTop * u) * waist;
+          const x = Math.cos(ang) * rad + (rng() - 0.5) * 0.035;
+          const z = Math.sin(ang) * rad + (rng() - 0.5) * 0.035;
+          const shade = 0.55 + 0.45 * (0.5 + 0.5 * (z / Math.max(0.15, rad)));
+          pushSolid(x, y, z, 0.08 * shade, 0.42 * shade, 0.14 * shade, 4.4);
+        }
+      }
+
+      // Purple-magenta satin ribbon band + bow + tails at waist (y ~ -1.15)
+      for (let i = 0; i < 2400; i++) {
+        const ang = rng() * Math.PI * 2;
+        const y = -1.32 + rng() * 0.34;
+        const r = 0.24 + 0.03 * Math.sin(ang * 2) + (rng() - 0.5) * 0.025;
+        const x = Math.cos(ang) * r;
+        const z = Math.sin(ang) * r;
+        const spec = 0.65 + 0.35 * Math.max(0, Math.sin(ang + 0.8));
+        pushSolid(x, y, z, 0.72 * spec, 0.10 * spec, 0.52 * spec, 4.8);
+      }
+      // Two ribbon bow loops + trailing tails in front
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 480; i++) {
+          const t = rng() * Math.PI * 2;
+          const lx = side * (0.12 + 0.26 * Math.sin(t * 0.5) * Math.sin(t * 0.5));
+          const ly = -1.12 + 0.14 * Math.sin(t);
+          const lz = 0.24 + 0.08 * Math.cos(t);
+          pushSolid(lx, ly, lz, 0.84, 0.14, 0.60, 4.6);
+        }
+        for (let i = 0; i < 420; i++) {
+          const u = rng();
+          const tx = side * (0.08 + u * 0.28 + Math.sin(u * 4) * 0.04);
+          const ty = -1.20 - u * 0.85;
+          const tz = 0.24 + Math.sin(u * 3) * 0.05;
+          pushSolid(tx + (rng() - 0.5) * 0.05, ty, tz, 0.76, 0.11, 0.54, 4.5);
+        }
+      }
+
+      // B) Dark emerald arched lily leaves + red berry clusters
+      for (let lf = 0; lf < 22; lf++) {
+        const ang = (lf / 22) * Math.PI * 2 + rng() * 0.25;
+        const len = 1.15 + rng() * 0.95;
+        const elev = 0.2 + rng() * 1.1;
+        for (let k = 0; k < 120; k++) {
+          const u = rng();
+          const v = (rng() - 0.5) * 2;
+          const width = 0.16 * Math.sin(u * Math.PI) * (1 - u * 0.25);
+          const r = 0.25 + u * len * 0.85;
+          const arch = Math.sin(u * Math.PI * 0.85) * 0.45 - u * u * 0.25;
+          const x = Math.cos(ang) * r - Math.sin(ang) * v * width;
+          const z = Math.sin(ang) * r + Math.cos(ang) * v * width;
+          const y = 0.05 + elev * u + arch;
+          const gVal = 0.26 + 0.34 * u;
+          pushSolid(x, y, z, 0.05, gVal, 0.10, 4.6);
+        }
+      }
+      // Glossy crimson berries tucked around bouquet
+      for (let b = 0; b < 32; b++) {
+        const a = rng() * Math.PI * 2;
+        const rad = 0.55 + rng() * 0.85;
+        const bx = Math.cos(a) * rad, by = 0.4 + rng() * 1.45, bz = Math.sin(a) * rad * 0.75;
+        for (let p = 0; p < 28; p++) {
+          const th = rng() * Math.PI * 2, ph = Math.acos(2 * rng() - 1);
+          const rr = 0.065;
+          pushSolid(bx + rr * Math.sin(ph) * Math.cos(th), by + rr * Math.cos(ph), bz + rr * Math.sin(ph) * Math.sin(th), 0.92, 0.10, 0.14, 4.5);
+        }
+      }
+
+      // C) Sculpted 3D Deep Velvet Purple/Magenta Roses (14 lush roses)
+      function addVelvetRose(cx, cy, cz, dirVec, radius) {
+        const { right, up, fwd } = basisFromDir(dirVec);
+        const pts = 780;
+        for (let i = 0; i < pts; i++) {
+          const frac = i / pts;
+          const layer = Math.floor(frac * 5);
+          const goldenAng = i * 2.3999632;
+          const rNorm = Math.sqrt(frac);
+          const cup = Math.pow(rNorm, 1.35) * radius;
+          const petalWave = 1.0 + 0.18 * Math.sin(goldenAng * (3 + layer * 0.6));
+          const lr = cup * petalWave;
+          const lift = (1.0 - rNorm * 0.72) * radius * 0.55 + Math.sin(rNorm * Math.PI) * radius * 0.24;
+          const px = cx + (right.x * Math.cos(goldenAng) + up.x * Math.sin(goldenAng)) * lr + fwd.x * lift;
+          const py = cy + (right.y * Math.cos(goldenAng) + up.y * Math.sin(goldenAng)) * lr + fwd.y * lift;
+          const pz = cz + (right.z * Math.cos(goldenAng) + up.z * Math.sin(goldenAng)) * lr + fwd.z * lift;
+          // Deep plum center -> velvet magenta -> glowing orchid rim
+          const edge = Math.pow(rNorm, 1.6);
+          const cr = 0.24 + edge * 0.68;
+          const cg = 0.02 + edge * 0.16;
+          const cb = 0.18 + edge * 0.42;
+          pushSolid(px, py, pz, cr, cg, cb, 5.2 + edge * 1.4);
+        }
+      }
+
+      const roseSpecs = [
+        [-0.58, 0.42, 0.55, [-0.5, 0.2, 0.8], 0.42],
+        [0.62, 0.36, 0.50, [0.5, 0.2, 0.8], 0.44],
+        [-0.28, 0.18, 0.72, [-0.2, -0.1, 0.9], 0.38],
+        [0.32, 0.14, 0.68, [0.3, -0.1, 0.9], 0.40],
+        [-0.95, 0.88, 0.22, [-0.8, 0.4, 0.4], 0.44],
+        [0.98, 0.85, 0.18, [0.8, 0.4, 0.4], 0.44],
+        [-0.42, 1.38, 0.34, [-0.3, 0.7, 0.6], 0.42],
+        [0.46, 1.35, 0.30, [0.3, 0.7, 0.6], 0.42],
+        [0.02, 1.72, 0.12, [0.0, 0.9, 0.4], 0.40],
+        [-0.78, 1.32, -0.25, [-0.7, 0.6, -0.3], 0.40],
+        [0.82, 1.28, -0.28, [0.7, 0.6, -0.3], 0.40],
+        [-0.36, 0.85, -0.62, [-0.3, 0.4, -0.8], 0.42],
+        [0.42, 0.82, -0.60, [0.3, 0.4, -0.8], 0.42],
+        [0.0, 0.45, -0.70, [0.0, 0.1, -0.9], 0.42]
+      ];
+      roseSpecs.forEach(([x, y, z, d, r]) => addVelvetRose(x, y, z, new THREE.Vector3(d[0], d[1], d[2]), r));
+
+      // D) Sculpted 3D Crimson-Orange Stargazer Lilies with BLAZING GOLDEN RIMS (Hero + 8 surrounding)
+      function addCrimsonGoldLily(cx, cy, cz, dirVec, scale, isHero) {
+        const { right, up, fwd } = basisFromDir(dirVec);
+        const petals = 6;
+        const ptsPerPetal = isHero ? 1250 : 380;
+        const rimPerPetal = isHero ? 260 : 85;
+        for (let p = 0; p < petals; p++) {
+          const isInner = p % 2 === 1;
+          const pAng = (p / petals) * Math.PI * 2 + (isHero ? 0.22 : 0.1);
+          const cosA = Math.cos(pAng), sinA = Math.sin(pAng);
+          const pDir = new THREE.Vector3(
+            right.x * cosA + up.x * sinA,
+            right.y * cosA + up.y * sinA,
+            right.z * cosA + up.z * sinA
+          );
+          const pTan = new THREE.Vector3(
+            -right.x * sinA + up.x * cosA,
+            -right.y * sinA + up.y * cosA,
+            -right.z * sinA + up.z * cosA
+          );
+          const pLen = scale * (isInner ? 1.06 : 1.0);
+          const pWid = scale * (isInner ? 0.36 : 0.31);
+
+          // Petal body particles (rich crimson -> vivid orange -> golden midrib)
+          for (let k = 0; k < ptsPerPetal; k++) {
+            const u = Math.pow(rng(), 0.78); // 0=base, 1=tip
+            const v = (rng() - 0.5) * 2.0;   // -1..1 across width
+            const widthProfile = Math.sin(Math.pow(u, 0.72) * Math.PI) * pWid;
+            const along = u * pLen;
+            // Graceful recurved lily arch: rises forward then curls back at tip
+            const forwardArch = Math.sin(u * Math.PI * 0.78) * scale * 0.42 - Math.pow(u, 2.3) * scale * 0.32 + (isInner ? 0.04 * scale : 0);
+            const crossCup = (1.0 - v * v) * 0.07 * scale * Math.sin(u * Math.PI);
+            const px = cx + pDir.x * along + pTan.x * (v * widthProfile) + fwd.x * (forwardArch + crossCup);
+            const py = cy + pDir.y * along + pTan.y * (v * widthProfile) + fwd.y * (forwardArch + crossCup);
+            const pz = cz + pDir.z * along + pTan.z * (v * widthProfile) + fwd.z * (forwardArch + crossCup);
+
+            const edgeDist = Math.abs(v);
+            const midVein = Math.exp(-Math.pow(v / 0.14, 2)) * (1.0 - u * 0.4);
+            let cr, cg, cb;
+            if (edgeDist > 0.86 || u > 0.93) {
+              // Glowing molten gold petal rim!
+              cr = 1.0; cg = 0.86; cb = 0.32;
+            } else if (midVein > 0.55) {
+              // Golden-amber central vein
+              cr = 1.0; cg = 0.66 + midVein * 0.22; cb = 0.18;
+            } else {
+              // Deep crimson base -> glowing scarlet-orange mid -> warm vermilion tip
+              cr = 0.68 + u * 0.32;
+              cg = 0.05 + Math.pow(u, 0.85) * 0.28 + midVein * 0.2;
+              cb = 0.04 + (1.0 - u) * 0.08;
+            }
+            pushSolid(px, py, pz, cr, cg, cb, isHero ? 5.8 : 4.8);
+          }
+
+          // Dedicated additive molten-gold glowing rim trace along petal silhouette!
+          for (let k = 0; k < rimPerPetal; k++) {
+            const u = k / (rimPerPetal - 1);
+            const side = (k % 2 === 0) ? 1 : -1;
+            const widthProfile = Math.sin(Math.pow(u, 0.72) * Math.PI) * pWid;
+            const along = u * pLen;
+            const forwardArch = Math.sin(u * Math.PI * 0.78) * scale * 0.42 - Math.pow(u, 2.3) * scale * 0.32 + (isInner ? 0.04 * scale : 0);
+            const px = cx + pDir.x * along + pTan.x * (side * widthProfile) + fwd.x * forwardArch;
+            const py = cy + pDir.y * along + pTan.y * (side * widthProfile) + fwd.y * forwardArch;
+            const pz = cz + pDir.z * along + pTan.z * (side * widthProfile) + fwd.z * forwardArch;
+            pushGlow(px, py, pz, 1.0, 0.85, 0.36, isHero ? 10.5 : 7.5, 0.0);
+          }
+        }
+
+        // 6 Arching golden stamens + radiant glowing core (exact match to Frame 4!)
+        const stamenPts = isHero ? 42 : 16;
+        for (let s = 0; s < 6; s++) {
+          const sa = (s / 6) * Math.PI * 2 + 0.5;
+          const sDir = new THREE.Vector3(right.x * Math.cos(sa) + up.x * Math.sin(sa), right.y * Math.cos(sa) + up.y * Math.sin(sa), right.z * Math.cos(sa) + up.z * Math.sin(sa));
+          for (let k = 0; k < stamenPts; k++) {
+            const u = k / (stamenPts - 1);
+            const rOut = Math.sin(u * Math.PI * 0.65) * scale * 0.28;
+            const fOut = u * scale * 0.52;
+            const sx = cx + sDir.x * rOut + fwd.x * fOut;
+            const sy = cy + sDir.y * rOut + fwd.y * fOut;
+            const sz = cz + sDir.z * rOut + fwd.z * fOut;
+            if (u > 0.88) {
+              pushGlow(sx, sy, sz, 1.0, 0.92, 0.48, isHero ? 16.0 : 10.0, 0.0);
+            } else {
+              pushGlow(sx, sy, sz, 1.0, 0.76, 0.25, isHero ? 7.0 : 5.0, 0.0);
+            }
+          }
+        }
+        // Radiant golden-white center heart glow
+        const corePts = isHero ? 260 : 60;
+        for (let k = 0; k < corePts; k++) {
+          const r = Math.pow(rng(), 1.8) * scale * 0.22;
+          const th = rng() * Math.PI * 2;
+          const px = cx + (right.x * Math.cos(th) + up.x * Math.sin(th)) * r + fwd.x * (0.12 * scale);
+          const py = cy + (right.y * Math.cos(th) + up.y * Math.sin(th)) * r + fwd.y * (0.12 * scale);
+          const pz = cz + (right.z * Math.cos(th) + up.z * Math.sin(th)) * r + fwd.z * (0.12 * scale);
+          pushGlow(px, py, pz, 1.0, 0.94, 0.64, isHero ? 15.0 : 9.0, 0.0);
+        }
+      }
+
+      // HERO CENTER-FRONT LILY (camera zooms right into this one!)
+      addCrimsonGoldLily(0.0, 0.90, 0.82, new THREE.Vector3(0.02, 0.06, 1.0), 1.18, true);
+
+      // 8 Surrounding Golden-Rimmed Crimson Lilies
+      const lilySpecs = [
+        [-0.78, 1.25, 0.48, [-0.55, 0.45, 0.72], 0.84],
+        [0.82, 1.22, 0.44, [0.58, 0.42, 0.70], 0.86],
+        [-0.18, 1.85, 0.22, [-0.15, 0.82, 0.55], 0.78],
+        [0.34, 1.82, 0.16, [0.28, 0.80, 0.52], 0.76],
+        [-1.08, 0.52, 0.36, [-0.82, 0.12, 0.56], 0.76],
+        [1.06, 0.48, 0.32, [0.82, 0.10, 0.56], 0.78],
+        [-0.62, 1.56, -0.35, [-0.5, 0.72, -0.45], 0.74],
+        [0.64, 1.54, -0.38, [0.5, 0.70, -0.45], 0.74]
+      ];
+      lilySpecs.forEach(([x, y, z, d, sc]) => addCrimsonGoldLily(x, y, z, new THREE.Vector3(d[0], d[1], d[2]), sc, false));
+
+      // E) 7,500 Dedicated Two-Sparks & Swirling Molten-Gold Vortex Particles!
+      for (let i = 0; i < 7500; i++) {
+        const isSparkA = i % 2 === 0;
+        const ang = rng() * Math.PI * 2;
+        const rad = 0.2 + Math.pow(rng(), 0.7) * 2.2;
+        const yOff = (rng() - 0.5) * 0.65;
+        if (isSparkA) {
+          pushGlow(Math.cos(ang) * rad, yOff, Math.sin(ang) * rad, 1.0, 0.78 + rng() * 0.22, 0.24, 6.5 + rng() * 9.0, 1.0);
+        } else {
+          pushGlow(Math.cos(ang) * rad, yOff, Math.sin(ang) * rad, 1.0, 0.18 + rng() * 0.28, 0.42 + rng() * 0.22, 6.5 + rng() * 9.0, 2.0);
+        }
+      }
+
+      // Build Solid Botanical Shader (NormalBlending + rich velvet shading + golden sweep wave)
+      const solidGeo = new THREE.BufferGeometry();
+      solidGeo.setAttribute('position', new THREE.Float32BufferAttribute(solidPos, 3));
+      solidGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(solidCol, 3));
+      solidGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(solidSz, 1));
+      solidGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(solidSeed, 1));
+
+      gift1Mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSweepY: { value: 4.5 },
+          uDissolve: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aSeed;
+          uniform float uTime;
+          uniform float uSweepY;
+          uniform float uDissolve;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec3 pos = position;
+            // Reveal as golden vortex sweeps DOWN from +3.2 to -3.0
+            float revealed = smoothstep(uSweepY - 0.55, uSweepY + 0.35, pos.y);
+            float band = exp(-pow((pos.y - uSweepY) / 0.42, 2.0));
+
+            // Swirl particles into golden vortex before revealed OR during dissolve
+            float scatter = (1.0 - revealed) + uDissolve;
+            float swirlAng = scatter * (3.6 + aSeed * 3.0) + uTime * 1.4;
+            float rOrig = length(pos.xz);
+            float rSwirl = rOrig + scatter * (0.9 + aSeed * 1.8);
+            float origAng = atan(pos.z, pos.x);
+            vec3 swirled = vec3(
+              cos(origAng + swirlAng) * rSwirl,
+              pos.y + scatter * (0.6 + aSeed * 1.6) - (1.0 - revealed) * 0.4,
+              sin(origAng + swirlAng) * rSwirl
+            );
+            pos = mix(pos, swirled, clamp(scatter * 0.85, 0.0, 1.0));
+
+            // Gentle living breathing
+            pos.x += sin(uTime * 1.4 + pos.y * 1.5 + aSeed * 6.28) * 0.015;
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float dist = max(1.2, -mv.z);
+            gl_PointSize = clamp(aSize * uPixelRatio * (5.2 / dist) * (1.0 + band * 0.7), 1.5, 22.0);
+
+            // Flash molten gold right on the materialization wave
+            vec3 goldFlash = vec3(1.0, 0.84, 0.34);
+            vColor = mix(aColor, goldFlash, clamp(band * 0.9 + uDissolve * 0.85, 0.0, 1.0));
+            vAlpha = revealed * (1.0 - uDissolve * 0.92);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha < 0.03) discard;
+            vec2 c = gl_PointCoord - 0.5;
+            float d = length(c);
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.14, d);
+            gl_FragColor = vec4(vColor, soft * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: true,
+        blending: THREE.NormalBlending
+      });
+      grp.add(new THREE.Points(solidGeo, gift1Mat));
+
+      // Build Additive Glow Shader (Two Sparks + Molten Gold Vortex + Hero Lily Golden Rims)
+      const glowGeo = new THREE.BufferGeometry();
+      glowGeo.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3));
+      glowGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(glowCol, 3));
+      glowGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(glowSz, 1));
+      glowGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(glowSeed, 1));
+      glowGeo.setAttribute('aKind', new THREE.Float32BufferAttribute(glowKind, 1));
+
+      gift1GlowMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPhaseT: { value: 0 },
+          uSweepY: { value: 4.5 },
+          uDissolve: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aSeed;
+          attribute float aKind;
+          uniform float uTime;
+          uniform float uPhaseT;
+          uniform float uSweepY;
+          uniform float uDissolve;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec3 pos = position;
+            vColor = aColor;
+            vAlpha = 1.0;
+
+            if (aKind < 0.5) {
+              // Bouquet golden rim & glowing stamens (smooth fade in with sweep, fade out with dissolve)
+              float revealed = smoothstep(uSweepY - 0.55, uSweepY + 0.45, pos.y);
+              float pulse = 0.86 + 0.18 * sin(uTime * 3.2 + aSeed * 6.28);
+              float endFade = 1.0 - smoothstep(0.65, 1.0, uDissolve);
+              vAlpha = revealed * endFade * pulse;
+            } else {
+              // 100% CONTINUOUS zero-skip choreography:
+              // Two Comets (0..3.4s) -> Smooth Radial Burst into Swirling Ring (3.2..4.4s) -> Downward Sweep (4.0..7.5s) -> Gentle Dissolve Vortex (12.2..16.2s)
+              float t = uPhaseT;
+              float isA = step(aKind, 1.5);
+
+              // A) Two spiraling comets converging smoothly to collision point (0, 1.25, 0)
+              float prog = clamp(t / 3.35, 0.0, 1.0);
+              float tailLag = aSeed * 0.30;
+              float pt = clamp(prog - tailLag, 0.0, 1.0);
+              float orbitAng = pt * 8.2 + (isA > 0.5 ? 0.0 : 3.14159);
+              float orbitRad = (1.0 - pow(pt, 1.2)) * 3.3 + 0.04;
+              vec3 cometPos = vec3(
+                cos(orbitAng) * orbitRad,
+                mix(isA > 0.5 ? -2.1 : 2.5, 1.35, pow(pt, 0.88)) + sin(orbitAng * 2.0) * 0.22 * (1.0 - pt),
+                sin(orbitAng) * orbitRad * 0.72
+              ) + normalize(position + vec3(0.01)) * (0.04 + aSeed * 0.34 * (1.0 - pt * 0.55));
+
+              // B) Swirling molten-gold vortex ring sweeping down from top to bottom
+              float expandToRing = smoothstep(3.15, 4.35, t);
+              float dissolveMix = smoothstep(12.0, 13.6, t);
+              float spin = uTime * (2.4 + aSeed * 1.3) + atan(position.z, position.x);
+              float ringR = (0.55 + aSeed * 1.95) * (0.18 + 0.82 * expandToRing) * (1.0 + dissolveMix * 0.45);
+              float ringY = mix(uSweepY, -0.4 + aSeed * 3.1, dissolveMix) + position.y * (0.38 + dissolveMix * 1.25);
+              vec3 ringPos = vec3(cos(spin) * ringR, ringY, sin(spin) * ringR);
+
+              // Smoothly blend comet -> expanding ring (NO hard if-branch jump!)
+              pos = mix(cometPos, ringPos, expandToRing);
+
+              // Dedicated floating ambient embers (top 12% of aSeed) drift smoothly without teleporting
+              float isEmber = step(0.88, aSeed);
+              vec3 emberPos = vec3(
+                cos(uTime * 0.32 + aSeed * 42.0) * (1.3 + aSeed * 1.5),
+                mod(uTime * 0.38 + aSeed * 9.0, 5.2) - 2.2,
+                sin(uTime * 0.32 + aSeed * 42.0) * (1.3 + aSeed * 1.5)
+              );
+              float emberBlend = isEmber * smoothstep(6.2, 7.6, t) * (1.0 - smoothstep(11.6, 12.6, t));
+              pos = mix(pos, emberPos, emberBlend);
+
+              // Smooth continuous alpha envelope from start to loop end (zero pop!)
+              float cometA = smoothstep(0.0, 0.45, t) * (1.0 - smoothstep(3.4, 4.3, t)) * (1.0 - aSeed * 0.55);
+              float ringA = smoothstep(3.15, 4.1, t) * (1.0 - smoothstep(6.4, 7.9, t)) * 0.92;
+              float dissolveA = smoothstep(12.0, 13.3, t) * (1.0 - smoothstep(15.3, 16.3, t)) * 0.88;
+              float emberA = emberBlend * 0.48;
+              vAlpha = clamp(cometA + ringA + dissolveA + emberA, 0.0, 1.0);
+            }
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp(aSize * uPixelRatio * (5.0 / dist), 1.5, 34.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha < 0.02) discard;
+            vec2 c = gl_PointCoord - 0.5;
+            float d = length(c);
+            if (d > 0.5) discard;
+            float core = exp(-d * d * 18.0);
+            float halo = smoothstep(0.5, 0.0, d) * 0.55;
+            gl_FragColor = vec4(vColor, (core + halo) * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      grp.add(new THREE.Points(glowGeo, gift1GlowMat));
+
+      gift1Scene = sc;
+      gift1Group = grp;
+    }
+
+    // ---------------------------------------------------------
+    // GIFT 2 SCENE: 56k-Dot Pink Stargazer Lilies Wrapped Bouquet & Blue Morpho (190209.mp4)
+    // ---------------------------------------------------------
+    let gift2Scene = null;
+    let gift2Mat = null;
+    let gift2GlowMat = null;
+    let gift2MorphoMat = null;
+    let gift2MorphoObj = null;
+    let gift2Group = null;
+
+    function buildGift2Scene() {
+      const sc = new THREE.Scene();
+      sc.background = new THREE.Color(0x000000);
+      const grp = new THREE.Group();
+      // Lift bouquet slightly so full bottom flared skirt & ribbon sit cleanly above bottom buttons
+      grp.position.set(0, 0.52, 0);
+      sc.add(grp);
+
+      const rng = makeRng(190209);
+      const solidPos = [], solidCol = [], solidSz = [], solidSeed = [], solidOrigin = [], solidDelay = [];
+      const glowPos = [], glowCol = [], glowSz = [], glowSeed = [];
+
+      const pushSolid = (x, y, z, r, g, b, sz, ox, oy, oz, delay) => {
+        solidPos.push(x, y, z);
+        solidCol.push(r, g, b);
+        solidSz.push(sz);
+        solidSeed.push(rng());
+        solidOrigin.push(ox, oy, oz);
+        solidDelay.push(delay); // 0..0.35 = paper/wrap first, 0.35..0.85 = sequential lily bloom
+      };
+      const pushGlow = (x, y, z, r, g, b, sz) => {
+        glowPos.push(x, y, z);
+        glowCol.push(r, g, b);
+        glowSz.push(sz);
+        glowSeed.push(rng());
+      };
+
+      // A) COMPLETE Blush-Pink Paper Cone Wrap (Full Bottom Flared Skirt + Satin Waist Bow + Layered Ruffled Collar)
+      // 1. Main upper cone (y: -1.45 -> +0.42)
+      for (let i = 0; i < 12500; i++) {
+        const u = Math.pow(rng(), 0.78);
+        const ang = rng() * Math.PI * 2;
+        const y = -1.45 + u * 1.88;
+        const pleats = 1.0 + 0.075 * Math.sin(ang * 7.0 + u * 2.2) * u + 0.032 * Math.cos(ang * 13.0) * u;
+        const baseRad = (0.28 + Math.pow(u, 1.15) * 1.32) * pleats;
+        const foldStep = (ang > 1.05 && ang < 2.25) ? 0.05 * u : 0.0;
+        const r = baseRad + foldStep + (rng() - 0.5) * 0.022;
+        const x = Math.cos(ang) * r;
+        const z = Math.sin(ang) * r;
+
+        const light = 0.64 + 0.36 * (0.5 + 0.5 * Math.sin(ang + 0.85)) * (0.55 + 0.45 * u);
+        const pleatShade = 0.88 + 0.14 * Math.sin(ang * 7.0 + u * 2.2);
+        let cr, cg, cb;
+        if (u > 0.93) {
+          cr = 1.0 * light; cg = 0.80 * light; cb = 0.90 * light;
+        } else {
+          cr = Math.min(1.0, 0.94 * light * pleatShade);
+          cg = Math.min(1.0, 0.48 * light * pleatShade);
+          cb = Math.min(1.0, 0.70 * light * pleatShade);
+        }
+        pushSolid(x, y, z, cr, cg, cb, 5.1 + u * 1.0, x * 0.2, y - 0.4, z * 0.2, u * 0.28);
+      }
+
+      // 2. Complete Flared Bottom Paper Skirt below the waist ribbon (y: -2.18 -> -1.45)
+      for (let i = 0; i < 3200; i++) {
+        const u = rng(); // 0=waist (-1.45), 1=bottom hem (-2.18)
+        const ang = rng() * Math.PI * 2;
+        const y = -1.45 - u * 0.73;
+        const flare = 0.28 + Math.pow(u, 0.92) * 0.34;
+        const pleats = 1.0 + 0.09 * Math.sin(ang * 9.0) * u;
+        const r = flare * pleats + (rng() - 0.5) * 0.02;
+        const x = Math.cos(ang) * r;
+        const z = Math.sin(ang) * r;
+        const light = 0.58 + 0.40 * (0.5 + 0.5 * Math.sin(ang + 0.85));
+        const isHem = u > 0.90;
+        const cr = isHem ? 1.0 * light : 0.90 * light;
+        const cg = isHem ? 0.76 * light : 0.44 * light;
+        const cb = isHem ? 0.88 * light : 0.66 * light;
+        pushSolid(x, y, z, cr, cg, cb, 5.0, 0, -1.8, 0, 0.04 + (1.0 - u) * 0.14);
+      }
+
+      // 3. Satin Rose-Pink Waist Ribbon Band + Front Bow Loops + Flowing Tails
+      for (let i = 0; i < 1600; i++) {
+        const ang = rng() * Math.PI * 2;
+        const y = -1.56 + rng() * 0.24;
+        const r = 0.30 + (rng() - 0.5) * 0.018;
+        const spec = 0.72 + 0.28 * Math.max(0, Math.sin(ang + 1.0));
+        pushSolid(Math.cos(ang) * r, y, Math.sin(ang) * r, 0.96 * spec, 0.30 * spec, 0.58 * spec, 5.2, 0, -1.45, 0, 0.12);
+      }
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 420; i++) {
+          const t = rng() * Math.PI * 2;
+          const lx = side * (0.10 + 0.28 * Math.sin(t * 0.5) * Math.sin(t * 0.5));
+          const ly = -1.44 + 0.14 * Math.sin(t);
+          const lz = 0.31 + 0.08 * Math.cos(t);
+          pushSolid(lx, ly, lz, 1.0, 0.46, 0.72, 5.0, 0, -1.45, 0.3, 0.16);
+        }
+        for (let i = 0; i < 360; i++) {
+          const u = rng();
+          const tx = side * (0.09 + u * 0.24 + Math.sin(u * 4.5) * 0.035);
+          const ty = -1.50 - u * 0.68;
+          const tz = 0.32 + Math.sin(u * 3.0) * 0.04;
+          pushSolid(tx + (rng() - 0.5) * 0.04, ty, tz, 0.95, 0.36, 0.64, 4.9, 0, -1.5, 0.3, 0.18);
+        }
+      }
+
+      // B) 15 Lush 3D Stargazer Lilies in 3 Concentric Dome Rings (Sequential 3D Unfolding Bloom!)
+      const domeCenter = new THREE.Vector3(0, 0.44, 0);
+      const domeR = 0.92;
+      const rings = [
+        { count: 1, polarDeg: 4.0, phaseDeg: 0.0, scale: 0.98, delayBase: 0.30 },
+        { count: 5, polarDeg: 34.0, phaseDeg: 18.0, scale: 0.90, delayBase: 0.42 },
+        { count: 9, polarDeg: 68.0, phaseDeg: 0.0, scale: 0.84, delayBase: 0.54 }
+      ];
+
+      function addStargazerLily(center, dirVec, scale, bloomDelay) {
+        const { right, up, fwd } = basisFromDir(dirVec);
+        for (let p = 0; p < 6; p++) {
+          const isInner = p % 2 === 1;
+          const pAng = (p / 6) * Math.PI * 2 + 0.15;
+          const pDir = new THREE.Vector3(
+            right.x * Math.cos(pAng) + up.x * Math.sin(pAng),
+            right.y * Math.cos(pAng) + up.y * Math.sin(pAng),
+            right.z * Math.cos(pAng) + up.z * Math.sin(pAng)
+          );
+          const pTan = new THREE.Vector3(
+            -right.x * Math.sin(pAng) + up.x * Math.cos(pAng),
+            -right.y * Math.sin(pAng) + up.y * Math.cos(pAng),
+            -right.z * Math.sin(pAng) + up.z * Math.cos(pAng)
+          );
+          const pLen = scale * (isInner ? 0.98 : 0.92);
+          const pWid = scale * (isInner ? 0.35 : 0.30);
+
+          for (let k = 0; k < 350; k++) {
+            const u = Math.pow(rng(), 0.78);
+            const v = (rng() - 0.5) * 2.0;
+            const widthProfile = Math.sin(Math.pow(u, 0.72) * Math.PI) * pWid;
+            const along = u * pLen;
+            const arch = Math.sin(u * Math.PI * 0.75) * scale * 0.36 - Math.pow(u, 2.2) * scale * 0.24 + (isInner ? 0.03 * scale : 0);
+            const cup = (1.0 - v * v) * 0.06 * scale * Math.sin(u * Math.PI);
+            const px = center.x + pDir.x * along + pTan.x * (v * widthProfile) + fwd.x * (arch + cup);
+            const py = center.y + pDir.y * along + pTan.y * (v * widthProfile) + fwd.y * (arch + cup);
+            const pz = center.z + pDir.z * along + pTan.z * (v * widthProfile) + fwd.z * (arch + cup);
+
+            // Closed bud origin: petals start folded tightly forward along fwd axis, then unfold outward!
+            const budX = center.x + pDir.x * (along * 0.14) + fwd.x * (along * 0.86);
+            const budY = center.y + pDir.y * (along * 0.14) + fwd.y * (along * 0.86);
+            const budZ = center.z + pDir.z * (along * 0.14) + fwd.z * (along * 0.86);
+
+            const absV = Math.abs(v);
+            let cr, cg, cb;
+            if (absV > 0.72 || u > 0.85) {
+              cr = 1.0; cg = 0.98; cb = 0.99;
+            } else if (u < 0.22) {
+              cr = 0.91; cg = 0.07; cb = 0.42;
+            } else {
+              const blend = Math.max(0, (absV - 0.35) / 0.38);
+              cr = 1.0;
+              cg = 0.33 + blend * 0.62;
+              cb = 0.67 + blend * 0.31;
+              if (u < 0.62 && absV < 0.46 && rng() < 0.12) {
+                cr = 0.72; cg = 0.04; cb = 0.30;
+              }
+            }
+            pushSolid(px, py, pz, cr, cg, cb, 5.2, budX, budY, budZ, bloomDelay + u * 0.08);
+          }
+
+          // Dewdrops on petals
+          for (let d = 0; d < 8; d++) {
+            const u = 0.22 + rng() * 0.65;
+            const v = (rng() - 0.5) * 1.4;
+            const widthProfile = Math.sin(Math.pow(u, 0.72) * Math.PI) * pWid;
+            const arch = Math.sin(u * Math.PI * 0.75) * scale * 0.36 - Math.pow(u, 2.2) * scale * 0.24;
+            pushGlow(
+              center.x + pDir.x * u * pLen + pTan.x * (v * widthProfile) + fwd.x * (arch + 0.03),
+              center.y + pDir.y * u * pLen + pTan.y * (v * widthProfile) + fwd.y * (arch + 0.03),
+              center.z + pDir.z * u * pLen + pTan.z * (v * widthProfile) + fwd.z * (arch + 0.03),
+              0.92, 0.98, 1.0, 6.4
+            );
+          }
+        }
+        // Delicate glowing stamens
+        for (let s = 0; s < 6; s++) {
+          const sa = (s / 6) * Math.PI * 2;
+          const sDir = new THREE.Vector3(right.x * Math.cos(sa) + up.x * Math.sin(sa), right.y * Math.cos(sa) + up.y * Math.sin(sa), right.z * Math.cos(sa) + up.z * Math.sin(sa));
+          for (let k = 0; k < 10; k++) {
+            const u = k / 9;
+            const sx = center.x + sDir.x * u * scale * 0.22 + fwd.x * u * scale * 0.44;
+            const sy = center.y + sDir.y * u * scale * 0.22 + fwd.y * u * scale * 0.44;
+            const sz = center.z + sDir.z * u * scale * 0.22 + fwd.z * u * scale * 0.44;
+            if (u > 0.82) pushGlow(sx, sy, sz, 1.0, 0.86, 0.56, 8.8);
+            else pushSolid(sx, sy, sz, 0.88, 0.96, 0.82, 3.8, center.x, center.y, center.z, bloomDelay + 0.10);
+          }
+        }
+      }
+
+      rings.forEach(ring => {
+        const polar = THREE.MathUtils.degToRad(ring.polarDeg);
+        const phase = THREE.MathUtils.degToRad(ring.phaseDeg);
+        for (let k = 0; k < ring.count; k++) {
+          const az = phase + (k / ring.count) * Math.PI * 2;
+          const dir = new THREE.Vector3(
+            Math.sin(polar) * Math.cos(az),
+            Math.cos(polar),
+            Math.sin(polar) * Math.sin(az)
+          );
+          const pos = domeCenter.clone().addScaledVector(dir, domeR);
+          addStargazerLily(pos, dir, ring.scale, ring.delayBase + (k / Math.max(1, ring.count)) * 0.12);
+        }
+      });
+
+      // C) Gypsophila (white baby's breath clusters) & 48 emerald foliage leaves
+      for (let g = 0; g < 58; g++) {
+        const polar = THREE.MathUtils.degToRad(16 + rng() * 68);
+        const az = rng() * Math.PI * 2;
+        const dir = new THREE.Vector3(Math.sin(polar) * Math.cos(az), Math.cos(polar), Math.sin(polar) * Math.sin(az));
+        const base = domeCenter.clone().addScaledVector(dir, 1.20 + rng() * 0.36);
+        for (let b = 0; b < 16; b++) {
+          const bx = base.x + (rng() - 0.5) * 0.26;
+          const by = base.y + (rng() - 0.5) * 0.22;
+          const bz = base.z + (rng() - 0.5) * 0.26;
+          pushSolid(bx, by, bz, 1.0, 0.99, 1.0, 4.5, domeCenter.x, domeCenter.y, domeCenter.z, 0.62);
+          if (b % 4 === 0) pushGlow(bx, by, bz, 1.0, 0.96, 1.0, 6.8);
+        }
+      }
+      for (let lf = 0; lf < 44; lf++) {
+        const az = (lf / 44) * Math.PI * 2 + rng() * 0.15;
+        for (let k = 0; k < 56; k++) {
+          const u = rng(), v = (rng() - 0.5) * 2;
+          const w = 0.14 * Math.sin(u * Math.PI);
+          const rad = 1.05 + u * 0.58;
+          const x = Math.cos(az) * rad - Math.sin(az) * v * w;
+          const z = Math.sin(az) * rad + Math.cos(az) * v * w;
+          const y = 0.34 + Math.sin(u * Math.PI * 0.7) * 0.35 - u * 0.12;
+          pushSolid(x, y, z, 0.10, 0.45 + u * 0.24, 0.20, 4.6, 0, 0.2, 0, 0.34);
+        }
+      }
+
+      // Ambient starry pink/white/cyan floating pollen & intro stardust
+      for (let i = 0; i < 2800; i++) {
+        const a = rng() * Math.PI * 2;
+        const r = 0.4 + rng() * 2.9;
+        const y = -2.2 + rng() * 5.0;
+        const pick = i % 3;
+        const col = pick === 0 ? [0.63, 0.96, 1.0] : (pick === 1 ? [1.0, 0.65, 0.85] : [1.0, 0.98, 1.0]);
+        pushGlow(Math.cos(a) * r, y, Math.sin(a) * r, col[0], col[1], col[2], 4.6 + rng() * 5.2);
+      }
+
+      // Solid Bouquet Shader: Phase 1 double-helix stardust swirl -> Phase 2 real 3D petal unfolding bloom!
+      const solidGeo = new THREE.BufferGeometry();
+      solidGeo.setAttribute('position', new THREE.Float32BufferAttribute(solidPos, 3));
+      solidGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(solidCol, 3));
+      solidGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(solidSz, 1));
+      solidGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(solidSeed, 1));
+      solidGeo.setAttribute('aOrigin', new THREE.Float32BufferAttribute(solidOrigin, 3));
+      solidGeo.setAttribute('aDelay', new THREE.Float32BufferAttribute(solidDelay, 1));
+
+      gift2Mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPhase: { value: 0 }, // 0..1 over first 5.2 seconds
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aSeed;
+          attribute vec3 aOrigin;
+          attribute float aDelay;
+          uniform float uTime;
+          uniform float uPhase;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            // Stage 1: Stardust rises from swirling cyan/white double-plumes into closed bud / wrap
+            float arrive = clamp((uPhase - aDelay * 0.45) / 0.34, 0.0, 1.0);
+            float eArrive = 1.0 - pow(1.0 - arrive, 3.0);
+
+            // Stage 2: Petals physically unfold from closed bud (aOrigin) -> full blooming lily (position)
+            float bloom = clamp((uPhase - (aDelay + 0.14)) / 0.32, 0.0, 1.0);
+            float eBloom = bloom * bloom * (3.0 - 2.0 * bloom);
+
+            float side = aSeed > 0.5 ? 1.0 : -1.0;
+            float swirlA = (1.0 - eArrive) * (5.6 * side + aSeed * 3.2);
+            vec3 dustPos = vec3(
+              side * (1.1 + aSeed * 1.45) + cos(swirlA) * (1.35 * (1.0 - eArrive)),
+              -2.1 + aSeed * 1.1 + eArrive * 0.8,
+              sin(swirlA) * (1.35 * (1.0 - eArrive))
+            );
+
+            vec3 budOrWrap = mix(aOrigin, position, eBloom);
+            vec3 pos = mix(dustPos, budOrWrap, eArrive);
+            // Gentle living sway when bloomed
+            pos.y += sin(uTime * 1.3 + pos.x * 1.6) * 0.014 * eBloom;
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float dist = max(0.8, -mv.z);
+            gl_PointSize = clamp(aSize * uPixelRatio * (5.6 / dist), 1.6, 24.0);
+
+            vec3 dustCol = aSeed > 0.5 ? vec3(0.72, 0.97, 1.0) : vec3(1.0, 0.90, 0.96);
+            vColor = mix(dustCol, aColor, smoothstep(0.22, 0.92, eArrive));
+            vAlpha = smoothstep(0.0, 0.14, arrive);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha < 0.02) discard;
+            vec2 c = gl_PointCoord - 0.5;
+            float d = length(c);
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.12, d);
+            gl_FragColor = vec4(vColor, soft * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: true,
+        blending: THREE.NormalBlending
+      });
+      grp.add(new THREE.Points(solidGeo, gift2Mat));
+
+      // Additive Dewdrops & Starry Sparkles Layer
+      const glowGeo = new THREE.BufferGeometry();
+      glowGeo.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3));
+      glowGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(glowCol, 3));
+      glowGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(glowSz, 1));
+      glowGeo.setAttribute('aSeed', new THREE.Float32BufferAttribute(glowSeed, 1));
+
+      gift2GlowMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uAssemble: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aSeed;
+          uniform float uTime;
+          uniform float uAssemble;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec3 pos = position;
+            pos.y += sin(uTime * 0.95 + aSeed * 20.0) * 0.08;
+            pos.x += cos(uTime * 0.72 + aSeed * 15.0) * 0.06;
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float dist = max(0.8, -mv.z);
+            float twinkle = 0.55 + 0.45 * sin(uTime * 4.2 + aSeed * 35.0);
+            gl_PointSize = clamp(aSize * uPixelRatio * (5.0 / dist) * twinkle, 1.2, 18.0);
+            vColor = aColor;
+            vAlpha = twinkle * smoothstep(0.20, 0.90, uAssemble) * 0.88;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha < 0.02) discard;
+            vec2 c = gl_PointCoord - 0.5;
+            float d = length(c);
+            if (d > 0.5) discard;
+            float g = exp(-d * d * 16.0);
+            gl_FragColor = vec4(vColor, g * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      grp.add(new THREE.Points(glowGeo, gift2GlowMat));
+
+      // D) 3D Iridescent Electric-Blue Morpho Butterfly (4,400 points with real-time wing flap!)
+      const mPos = [], mCol = [], mSide = [], mSz = [];
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 2050; i++) {
+          const isFore = i < 1260;
+          const u = Math.pow(rng(), 0.72);
+          const v = rng();
+          let wx, wz;
+          if (isFore) {
+            const ang = -0.18 + v * 1.12;
+            const maxR = 0.78 * (0.72 + 0.38 * Math.sin(v * Math.PI));
+            wx = Math.cos(ang) * u * maxR;
+            wz = -Math.sin(ang) * u * maxR;
+          } else {
+            const ang = -0.12 - v * 1.18;
+            const maxR = 0.58 * (0.68 + 0.36 * Math.sin(v * Math.PI));
+            wx = Math.cos(ang) * u * maxR;
+            wz = -Math.sin(ang) * u * maxR;
+          }
+          const x = side * (0.04 + wx);
+          const y = 0.02 * Math.sin(u * Math.PI);
+          const z = wz;
+          let cr, cg, cb;
+          if (u > 0.87) {
+            if (rng() < 0.16) { cr = 0.96; cg = 0.99; cb = 1.0; }
+            else { cr = 0.04; cg = 0.08; cb = 0.26; }
+          } else {
+            const irid = 1.0 - u * 0.72;
+            cr = 0.08 + irid * 0.54;
+            cg = 0.54 + irid * 0.46;
+            cb = 1.0;
+          }
+          mPos.push(x, y, z);
+          mCol.push(cr, cg, cb);
+          mSide.push(side);
+          mSz.push(u > 0.87 ? 4.5 : 6.4);
+        }
+      }
+      for (let i = 0; i < 260; i++) {
+        const u = (i / 259) - 0.5;
+        mPos.push((rng() - 0.5) * 0.04, (rng() - 0.5) * 0.03, u * 0.52);
+        mCol.push(0.55, 0.92, 1.0);
+        mSide.push(0);
+        mSz.push(5.2);
+      }
+
+      const morphoGeo = new THREE.BufferGeometry();
+      morphoGeo.setAttribute('position', new THREE.Float32BufferAttribute(mPos, 3));
+      morphoGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(mCol, 3));
+      morphoGeo.setAttribute('aSide', new THREE.Float32BufferAttribute(mSide, 1));
+      morphoGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(mSz, 1));
+
+      gift2MorphoMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uFlap: { value: 0 },
+          uOpacity: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSide;
+          attribute float aSize;
+          uniform float uFlap;
+          uniform float uOpacity;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            vec3 pos = position;
+            float ang = uFlap * aSide;
+            float c = cos(ang), s = sin(ang);
+            float rx = pos.x * c - pos.y * s;
+            float ry = pos.x * s + pos.y * c;
+            pos.x = rx;
+            pos.y = ry;
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            float dist = max(0.5, -mv.z);
+            gl_PointSize = clamp(aSize * uPixelRatio * (5.4 / dist), 1.8, 24.0);
+            float shimmer = 0.84 + 0.34 * abs(sin(uFlap + 0.5));
+            vColor = aColor * shimmer;
+            vAlpha = uOpacity;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha < 0.02) discard;
+            vec2 c = gl_PointCoord - 0.5;
+            float d = length(c);
+            if (d > 0.5) discard;
+            float soft = smoothstep(0.5, 0.08, d);
+            gl_FragColor = vec4(vColor, soft * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      gift2MorphoObj = new THREE.Points(morphoGeo, gift2MorphoMat);
+      sc.add(gift2MorphoObj);
+
+      gift2Scene = sc;
+      gift2Group = grp;
+    }
+
+    function renderActiveGift3D() {
+      const now = performance.now() * 0.001;
+      const elapsed = now - giftStartTime;
+      const asp = Math.max(0.38, window.innerWidth / Math.max(1, window.innerHeight));
+      const portraitBoost = asp < 0.85 ? Math.min(1.42, 0.84 / asp) : 1.0;
+
+      if (activeGiftMode === 1) {
+        if (!gift1Scene) buildGift1Scene();
+        const LOOP = 16.5;
+        const t = elapsed % LOOP;
+
+        // Smooth S-curve downward sweep from +3.4 to -3.1 between t=3.6s and t=7.2s
+        const sweepP = THREE.MathUtils.smoothstep(t, 3.6, 7.2);
+        const sweepY = THREE.MathUtils.lerp(3.4, -3.1, sweepP);
+        // Smooth dissolve between t=12.0s and t=15.6s so screen is dark & clean before loop restarts at 16.5s
+        const dissolve = THREE.MathUtils.smoothstep(t, 12.0, 15.6);
+
+        gift1Mat.uniforms.uTime.value = elapsed;
+        gift1Mat.uniforms.uSweepY.value = sweepY;
+        gift1Mat.uniforms.uDissolve.value = dissolve;
+        gift1GlowMat.uniforms.uTime.value = elapsed;
+        gift1GlowMat.uniforms.uPhaseT.value = t;
+        gift1GlowMat.uniforms.uSweepY.value = sweepY;
+        gift1GlowMat.uniforms.uDissolve.value = dissolve;
+
+        // Smooth bouquet orbit (faces front cleanly during hero lily macro zoom)
+        const zoomIn = THREE.MathUtils.smoothstep(t, 7.2, 9.6) * (1.0 - THREE.MathUtils.smoothstep(t, 11.4, 13.2));
+        gift1Group.rotation.y = Math.sin(elapsed * 0.42) * 0.26 * (1.0 - zoomIn * 0.85);
+
+        // Camera choreography: wide sparks -> bouquet reveal -> smooth HERO LILY macro zoom -> gentle pullback
+        const baseZ = 8.1 * portraitBoost;
+        const macroZ = 2.9 * Math.min(1.18, portraitBoost);
+        const camX = Math.sin(elapsed * 0.32) * 0.50 * (1.0 - zoomIn);
+        const camY = THREE.MathUtils.lerp(0.32, 0.92, zoomIn);
+        const camZ = THREE.MathUtils.lerp(baseZ, macroZ, zoomIn);
+        giftCamera.position.set(camX, camY, camZ);
+        giftCamera.lookAt(0, THREE.MathUtils.lerp(0.10, 0.90, zoomIn), THREE.MathUtils.lerp(0, 0.72, zoomIn));
+
+        renderer.render(gift1Scene, giftCamera);
+      } else if (activeGiftMode === 2) {
+        if (!gift2Scene) buildGift2Scene();
+        const LOOP = 16.5;
+        const t = elapsed % LOOP;
+
+        // Smooth 5.2s choreography: stardust weave -> paper wrap -> sequential 3D lily unfolding bloom!
+        const phase = Math.min(1.0, t / 5.2);
+        gift2Mat.uniforms.uTime.value = elapsed;
+        gift2Mat.uniforms.uPhase.value = phase;
+        gift2GlowMat.uniforms.uTime.value = elapsed;
+        gift2GlowMat.uniforms.uAssemble.value = Math.min(1.0, t / 3.8);
+
+        // Graceful 3D rotation of the complete wrapped lily bouquet
+        gift2Group.rotation.y = elapsed * 0.26;
+
+        // Camera framing: 100% of bottom flared skirt & ribbon visible above HUD -> smooth macro swoop into lilies -> pullback
+        const zoomAmt = THREE.MathUtils.smoothstep(t, 8.2, 10.8) * (1.0 - THREE.MathUtils.smoothstep(t, 13.2, 15.4));
+        const baseZ = 8.45 * portraitBoost;
+        const closeZ = 3.75 * Math.min(1.16, portraitBoost);
+        const camX = Math.sin(elapsed * 0.34) * 0.52 * (1.0 - zoomAmt * 0.55);
+        const camY = THREE.MathUtils.lerp(0.28, 1.72, zoomAmt);
+        const camZ = THREE.MathUtils.lerp(baseZ, closeZ, zoomAmt);
+        giftCamera.position.set(camX, camY, camZ);
+        giftCamera.lookAt(0, THREE.MathUtils.lerp(0.18, 1.24, zoomAmt), 0);
+
+        // Glowing Blue Morpho Butterfly enters gracefully as lilies finish blooming & glides across foreground on close-up!
+        const morphoAlpha = THREE.MathUtils.smoothstep(t, 3.8, 5.0) * (1.0 - THREE.MathUtils.smoothstep(t, 15.5, 16.4));
+        gift2MorphoMat.uniforms.uOpacity.value = morphoAlpha;
+        gift2MorphoMat.uniforms.uFlap.value = Math.sin(elapsed * 15.2) * 0.86 + 0.14;
+
+        const bPhase = Math.max(0, t - 3.8);
+        const bx = Math.cos(bPhase * 0.78) * 1.62 * (1.0 - zoomAmt * 0.42) + Math.sin(bPhase * 1.35) * 0.30;
+        const by = 2.02 + Math.sin(bPhase * 1.2) * 0.42 + zoomAmt * 0.12;
+        const bz = 1.18 + Math.sin(bPhase * 0.78) * 1.08 + zoomAmt * 0.62;
+        gift2MorphoObj.position.set(bx, by, bz);
+        gift2MorphoObj.rotation.set(
+          0.34 + Math.sin(bPhase * 1.6) * 0.18,
+          Math.atan2(-Math.sin(bPhase * 0.78), Math.cos(bPhase * 0.78)) + 0.42,
+          Math.sin(bPhase * 0.95) * 0.30
+        );
+        gift2MorphoObj.scale.setScalar(0.92 + zoomAmt * 0.24);
+
+        renderer.render(gift2Scene, giftCamera);
+      }
+    }
+
+    function openGiftChooser() {
+      activeGiftMode = 0;
+      giftStage.classList.remove('is-active');
+      giftChooser.classList.add('is-open');
+      if (typeof stopSceneMusic === 'function') stopSceneMusic();
+    }
+
+    function startGift(mode) {
+      activeGiftMode = mode;
+      giftStartTime = performance.now() * 0.001;
+      giftChooser.classList.remove('is-open');
+      giftStage.classList.add('is-active');
+      if (typeof switchSceneMusic === 'function') {
+        switchSceneMusic(mode === 1 ? 'gift1' : 'gift2', true);
+      }
+    }
+
+    function replayFullCelebration() {
+      activeGiftMode = 0;
+      giftShownOnce = false;
+      giftChooser.classList.remove('is-open');
+      giftStage.classList.remove('is-active');
+      timeOffset = -(clock.getElapsedTime() % LOOP_DURATION);
+      if (typeof switchSceneMusic === 'function') {
+        switchSceneMusic('rose', true);
+      }
+    }
+
+    function goToNextPage() {
+      try {
+        window.parent.postMessage({ type: 'dolly-next-page', page: 'portrait' }, '*');
+      } catch (_) {}
+      if (window.parent === window) {
+        window.location.href = '?page=portrait';
+      }
+    }
+
+    document.getElementById('giftBackBtn')?.addEventListener('click', openGiftChooser);
+    document.getElementById('giftReplayBtn')?.addEventListener('click', replayFullCelebration);
+    document.getElementById('chooserReplayBtn')?.addEventListener('click', replayFullCelebration);
+    document.getElementById('giftNextBtn')?.addEventListener('click', goToNextPage);
+    document.getElementById('chooserNextBtn')?.addEventListener('click', goToNextPage);
+    document.getElementById('pickGift1')?.addEventListener('click', () => startGift(1));
+    document.getElementById('pickGift2')?.addEventListener('click', () => startGift(2));
+
+    // ==========================================
+    // 8. 4-SCENE CROSSFADE SOUNDTRACK (ROSE -> WISHES -> GIFT 1 -> GIFT 2)
+    // ==========================================
+    const CELEB_TRACKS = {
+      rose:   { label: "Don't Let Me Down",        queries: ["Don't Let Me Down The Chainsmokers Daya", "Dont Let Me Down Chainsmokers"] },
+      wishes: { label: 'Maine Khud Ko',            queries: ['Maine Khud Ko Mustafa Zahid Ragini MMS 2', 'Main Khud Ko Mustafa Zahid'] },
+      gift1:  { label: 'Phir Bhi Tumko Chaahunga', queries: ['Phir Bhi Tumko Chaahunga Arijit Singh', 'Phir Bhi Tumko Chaahunga Half Girlfriend'] },
+      gift2:  { label: 'Aaj Se Teri',              queries: ['Aaj Se Teri Arijit Singh Padman', 'Aaj Se Teri Amit Trivedi'] }
+    };
+
+    const celebMusicBtn = document.getElementById('celebMusicBtn');
+    const resolvedTrackUrls = {};
+    const deckA = new Audio();
+    const deckB = new Audio();
+    deckA.loop = true; deckB.loop = true;
+    deckA.crossOrigin = 'anonymous'; deckB.crossOrigin = 'anonymous';
+    deckA.preload = 'auto'; deckB.preload = 'auto';
+    let activeDeck = deckA;
+    let standbyDeck = deckB;
+    let currentSceneTrack = '';
+    let celebMuted = false;
+    let audioUnlocked = false;
+    let pageVisible = true;
+    let fadeTimer = 0;
+
+    function fetchItunesJsonp(url) {
+      return new Promise((resolve) => {
+        const cbName = '__itunesCb_' + Math.random().toString(36).slice(2);
+        const s = document.createElement('script');
+        const timer = setTimeout(() => { cleanup(); resolve(null); }, 4500);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) {}
+          s.remove();
+        }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        s.onerror = () => { cleanup(); resolve(null); };
+        s.src = url + '&callback=' + cbName;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function resolveSingleTrack(key) {
+      if (resolvedTrackUrls[key]) return resolvedTrackUrls[key];
+      const spec = CELEB_TRACKS[key];
+      if (!spec) return null;
+      for (const q of spec.queries) {
+        for (const country of ['IN', 'US']) {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=5&country=${country}`;
+          let data = null;
+          try {
+            const res = await fetch(url);
+            if (res.ok) data = await res.json();
+          } catch (_) {
+            data = await fetchItunesJsonp(url);
+          }
+          const hit = data && Array.isArray(data.results) && data.results.find((r) => r.previewUrl);
+          if (hit && hit.previewUrl) {
+            resolvedTrackUrls[key] = hit.previewUrl;
+            return hit.previewUrl;
+          }
+        }
+      }
+      return null;
+    }
+
+    // Pre-resolve all 4 scene tracks immediately in parallel
+    Promise.all(['rose', 'wishes', 'gift1', 'gift2'].map(resolveSingleTrack));
+
+    function updateMusicPillUI() {
+      if (!celebMusicBtn) return;
+      const spec = CELEB_TRACKS[currentSceneTrack];
+      if (celebMuted) {
+        celebMusicBtn.classList.remove('is-needs-tap');
+        celebMusicBtn.textContent = '🔇 Muted';
+      } else if (giftChooser && giftChooser.classList.contains('is-open')) {
+        celebMusicBtn.classList.remove('is-needs-tap');
+        celebMusicBtn.textContent = '♫ Pick a Gift';
+      } else if (!audioUnlocked) {
+        celebMusicBtn.classList.add('is-needs-tap');
+        celebMusicBtn.textContent = '♫ Tap for Music';
+      } else {
+        celebMusicBtn.classList.remove('is-needs-tap');
+        celebMusicBtn.textContent = '♫ ' + (spec ? spec.label : 'Playing');
+      }
+    }
+
+    async function switchSceneMusic(sceneKey, forcePlay = false) {
+      if (!CELEB_TRACKS[sceneKey]) return;
+      const changed = currentSceneTrack !== sceneKey;
+      currentSceneTrack = sceneKey;
+      updateMusicPillUI();
+      if (celebMuted || !pageVisible) return;
+      if (!changed && !forcePlay && !activeDeck.paused) return;
+
+      const url = await resolveSingleTrack(sceneKey);
+      if (!url || currentSceneTrack !== sceneKey || celebMuted || !pageVisible) return;
+
+      if (!changed && activeDeck.src === url && !activeDeck.paused) return;
+
+      clearInterval(fadeTimer);
+      const incoming = standbyDeck;
+      const outgoing = activeDeck;
+      incoming.src = url;
+      incoming.volume = 0.0;
+      try {
+        await incoming.play();
+        audioUnlocked = true;
+        updateMusicPillUI();
+      } catch (_) {
+        audioUnlocked = false;
+        updateMusicPillUI();
+        return;
+      }
+
+      activeDeck = incoming;
+      standbyDeck = outgoing;
+
+      // Smooth 1.3s crossfade between scenes
+      let step = 0;
+      const steps = 26;
+      const outStartVol = outgoing.paused ? 0 : outgoing.volume;
+      fadeTimer = setInterval(() => {
+        step++;
+        const p = Math.min(1, step / steps);
+        if (!celebMuted && pageVisible) {
+          incoming.volume = Math.min(0.88, p * 0.88);
+        }
+        outgoing.volume = Math.max(0, outStartVol * (1 - p));
+        if (step >= steps) {
+          clearInterval(fadeTimer);
+          outgoing.pause();
+        }
+      }, 50);
+    }
+
+    function stopSceneMusic() {
+      currentSceneTrack = '';
+      clearInterval(fadeTimer);
+      const outA = deckA.paused ? 0 : deckA.volume;
+      const outB = deckB.paused ? 0 : deckB.volume;
+      if (outA === 0 && outB === 0) {
+        deckA.pause();
+        deckB.pause();
+        updateMusicPillUI();
+        return;
+      }
+      let step = 0;
+      const steps = 14;
+      fadeTimer = setInterval(() => {
+        step++;
+        const p = Math.min(1, step / steps);
+        deckA.volume = Math.max(0, outA * (1 - p));
+        deckB.volume = Math.max(0, outB * (1 - p));
+        if (step >= steps) {
+          clearInterval(fadeTimer);
+          deckA.pause();
+          deckB.pause();
+        }
+      }, 40);
+      updateMusicPillUI();
+    }
+
+    function unlockAndPlaySceneMusic() {
+      if (celebMuted || !pageVisible) return;
+      audioUnlocked = true;
+      if (giftChooser && giftChooser.classList.contains('is-open')) {
+        updateMusicPillUI();
+        return;
+      }
+      switchSceneMusic(currentSceneTrack || 'rose', true);
+    }
+
+    celebMusicBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!audioUnlocked && !celebMuted) {
+        unlockAndPlaySceneMusic();
+        return;
+      }
+      celebMuted = !celebMuted;
+      if (celebMuted) {
+        clearInterval(fadeTimer);
+        deckA.pause();
+        deckB.pause();
+      } else {
+        unlockAndPlaySceneMusic();
+      }
+      updateMusicPillUI();
+    });
+
+    // Unlock audio smoothly on first user interaction anywhere in Celebration
+    ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (!audioUnlocked && !celebMuted && pageVisible) {
+          unlockAndPlaySceneMusic();
+        }
+      }, { passive: true });
+    });
+
+    // Pause Celebration soundtrack automatically when user leaves Celebration tab
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'dolly-celebration-visibility') return;
+      pageVisible = !!ev.data.active;
+      if (!pageVisible) {
+        clearInterval(fadeTimer);
+        deckA.pause();
+        deckB.pause();
+      } else if (!celebMuted) {
+        switchSceneMusic(currentSceneTrack || 'rose', true);
+      }
     });
 
     animate();
