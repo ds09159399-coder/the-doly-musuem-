@@ -7,7 +7,7 @@
   <script>
     (() => {
       const allowedPages = ['countdown', 'celebration', 'portrait', 'wishes', 'compliments', 'letter'];
-      const unlockAt = Date.parse('2026-12-23T00:00:00');
+      const unlockAt = Date.parse('2026-12-23T00:00:00+05:30');
       const isLocked = Date.now() < unlockAt;
       const requestedPage = new URLSearchParams(location.search).get('page');
       let activePage = allowedPages.includes(requestedPage) ? requestedPage : 'countdown';
@@ -7614,6 +7614,36 @@ Happy Birthday once again, Dolly!`;
       }
     }
 
+    function openStageInPlace(pg) {
+      document.documentElement.dataset.page = pg;
+      try { history.replaceState(null, '', '?page=' + pg); } catch (_) {}
+      try { window.scrollTo(0, 0); } catch (_) {}
+      try {
+        const fr = document.querySelector('#celebration iframe');
+        if (fr && fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: 'dolly-stage-visibility', visible: pg === 'celebration' }, '*');
+          if (pg === 'celebration') {
+            setTimeout(() => { try { fr.contentWindow.dispatchEvent(new Event('resize')); } catch (_) {} }, 50);
+            setTimeout(() => { try { fr.contentWindow.dispatchEvent(new Event('resize')); } catch (_) {} }, 240);
+          }
+        }
+      } catch (_) {}
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+    }
+    window.__dollyOpenStage = openStageInPlace;
+    document.addEventListener('click', (ev) => {
+      const a = ev.target && ev.target.closest ? ev.target.closest('a[data-next-page]') : null;
+      if (!a) return;
+      const targetPg = a.getAttribute('data-next-page');
+      if (!targetPg) return;
+      if (Date.now() < activeTargetMs) {
+        ev.preventDefault();
+        return;
+      }
+      ev.preventDefault();
+      openStageInPlace(targetPg);
+    });
+
     function enterStartState() {
       cdState = 'done';
       document.documentElement.dataset.unlocked = 'true';
@@ -7621,12 +7651,20 @@ Happy Birthday once again, Dolly!`;
       heroSection.classList.remove('last-day');
       countdownGrid.style.display = 'none';
       startCtaWrap.classList.add('visible');
+      const startBtn = startCtaWrap.querySelector('.start-btn, a[data-next-page="celebration"]');
+      if (startBtn && !startBtn.dataset.inPlaceBound) {
+        startBtn.dataset.inPlaceBound = '1';
+        startBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openStageInPlace('celebration');
+        });
+      }
       if (document.documentElement.dataset.page === 'countdown') {
         window.setTimeout(() => {
           if (document.documentElement.dataset.page === 'countdown' && cdState === 'done') {
-            window.location.href = '?page=celebration';
+            openStageInPlace('celebration');
           }
-        }, 3200);
+        }, 2800);
       }
     }
 
@@ -10631,7 +10669,7 @@ Happy Birthday once again, Dolly!`;
 
   <script>
   (() => {
-    const unlockAt = Number(document.documentElement.dataset.unlockAt || Date.parse('2026-12-23T00:00:00'));
+    const unlockAt = Number(document.documentElement.dataset.unlockAt || Date.parse('2026-12-23T00:00:00+05:30'));
     document.addEventListener('click', (e) => {
       if (Date.now() < unlockAt) {
         const navEl = e.target.closest('[data-next-page], .stage-preview-link');
